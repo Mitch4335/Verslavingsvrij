@@ -59,41 +59,114 @@ const mottos = [
     "Carpe diem."
 ];
 
-// Helper: Haalt de ruwe opgeslagen data uit registraties.js
-function getRegAmount(reg, traject) {
-    let total = 0;
-    if (reg.actieType === 'alternatief') return 0;
-
-    if (traject === 'alcohol') {
-        if (reg.gebruikDetails && reg.gebruikDetails.berekend) {
-            total += parseFloat(String(reg.gebruikDetails.berekend).replace(',', '.')) || 0;
-        } else if (reg.gebruikDetails && reg.gebruikDetails.aantal) {
-            total += parseFloat(String(reg.gebruikDetails.aantal).replace(',', '.')) || 0;
-        }
-
-        if (reg.extraMiddelen && Array.isArray(reg.extraMiddelen)) {
-            reg.extraMiddelen.forEach(extra => {
-                if (extra.type === 'alcohol' && extra.berekend) {
-                    total += parseFloat(String(extra.berekend).replace(',', '.')) || 0;
-                } else if (extra.aantal) {
-                    total += parseFloat(String(extra.aantal).replace(',', '.')) || 0;
-                }
-            });
-        }
-        return total > 0 ? total : 1; 
-    } else {
-        if (reg.gebruikDetails && reg.gebruikDetails.aantal) {
-            total += parseFloat(String(reg.gebruikDetails.aantal).replace(',', '.')) || 0;
-        }
-        if (reg.extraMiddelen && Array.isArray(reg.extraMiddelen)) {
-            reg.extraMiddelen.forEach(extra => {
-                if (extra.aantal) {
-                    total += parseFloat(String(extra.aantal).replace(',', '.')) || 0;
-                }
-            });
-        }
-        return total > 0 ? total : 1;
+// Helper: Bepaalt de gewenste basiseenheid voor Cannabis op basis van het ingestelde doel ('joints' of 'gram')
+function getCannabisTargetUnit(goalData) {
+    if (goalData && goalData.type === 'minderen' && Array.isArray(goalData.minderingItems) && goalData.minderingItems.length > 0) {
+        const units = goalData.minderingItems.map(i => String(i.verpakking || '').toLowerCase());
+        const allGram = units.every(u => u.includes('gram'));
+        if (allGram) return 'gram';
     }
+    return 'joints';
+}
+
+// Helper: Rekent Cannabis om tussen joints en gram (vuistregel: 3 joints = 1 gram)
+function convertCannabisAmount(amount, fromUnit, toUnit) {
+    const val = parseFloat(String(amount || 0).replace(',', '.')) || 0;
+    const fromIsGram = String(fromUnit || '').toLowerCase().includes('gram');
+    const toIsGram = String(toUnit || '').toLowerCase().includes('gram');
+
+    if (fromIsGram && !toIsGram) return val * 3;
+    if (!fromIsGram && toIsGram) return val / 3;
+    return val;
+}
+
+// Helper: Geeft het leesbare eenheidslabel voor grafieken en weekvoortgang
+function getTrajectUnitLabel(traject, goalData) {
+    if (traject === 'alcohol') return 'standaardglazen';
+    if (traject === 'cannabis') return getCannabisTargetUnit(goalData);
+    if (traject === 'cocaine') return 'gram';
+    if (traject === 'gokken') return 'euro';
+    return 'eenheden';
+}
+
+// Helper: Herkent bij welk traject een item uit extraMiddelen hoort
+function getTrajectFromExtra(extra) {
+    if (!extra) return null;
+    if (extra.type === 'alcohol') return 'alcohol';
+    const soort = String(extra.soort || extra.drank || '').toLowerCase();
+    const eenheid = String(extra.eenheid || '').toLowerCase();
+
+    if (soort.includes('bier') || soort.includes('wijn') || soort.includes('sterke drank') || soort.includes('mixdrank') || soort.includes('cocktail') || soort.includes('alcohol')) {
+        return 'alcohol';
+    }
+    if (soort.includes('wiet') || soort.includes('hasj') || soort.includes('cannabis') || eenheid.includes('joint')) {
+        return 'cannabis';
+    }
+    if (soort.includes('coca') || soort.includes('crack') || soort.includes('basecoke') || soort.includes('coke')) {
+        return 'cocaine';
+    }
+    if (soort.includes('geld ingezet') || soort.includes('gok') || eenheid === 'euro') {
+        return 'gokken';
+    }
+    return null;
+}
+
+// Helper: Controleert of een registratie relevant is voor dit traject (hoofdmiddel óf bijgebruik)
+function isRegRelevantForTraject(reg, traject) {
+    if (reg.middel === traject) return true;
+    if (reg.extraMiddelen && Array.isArray(reg.extraMiddelen)) {
+        return reg.extraMiddelen.some(extra => getTrajectFromExtra(extra) === traject);
+    }
+    return false;
+}
+
+// Helper: Telt de gebruikte hoeveelheid voor een specifiek traject (hoofdmiddel + bijgebruik)
+function getRegAmount(reg, traject, goalData = null) {
+    let total = 0;
+    const cannabisTarget = traject === 'cannabis' ? getCannabisTargetUnit(goalData) : 'joints';
+
+    // 1. Hoofdmiddel (alleen als er daadwerkelijk gebruikt/gedronken is)
+    if (reg.middel === traject && reg.actieType !== 'alternatief') {
+        if (traject === 'alcohol') {
+            if (reg.gebruikDetails && reg.gebruikDetails.berekend) {
+                total += parseFloat(String(reg.gebruikDetails.berekend).replace(',', '.')) || 0;
+            } else if (reg.gebruikDetails && reg.gebruikDetails.aantal) {
+                total += parseFloat(String(reg.gebruikDetails.aantal).replace(',', '.')) || 0;
+            }
+        } else if (traject === 'cannabis') {
+            if (reg.gebruikDetails && reg.gebruikDetails.aantal) {
+                total += convertCannabisAmount(reg.gebruikDetails.aantal, reg.gebruikDetails.eenheid, cannabisTarget);
+            }
+        } else {
+            if (reg.gebruikDetails && reg.gebruikDetails.aantal) {
+                total += parseFloat(String(reg.gebruikDetails.aantal).replace(',', '.')) || 0;
+            }
+        }
+    }
+
+    // 2. Extra middelen ("Ook gebruikt" of "Vervangend middel")
+    if (reg.extraMiddelen && Array.isArray(reg.extraMiddelen)) {
+        reg.extraMiddelen.forEach(extra => {
+            if (getTrajectFromExtra(extra) === traject) {
+                if (traject === 'alcohol') {
+                    if (extra.berekend) {
+                        total += parseFloat(String(extra.berekend).replace(',', '.')) || 0;
+                    } else {
+                        const rawVal = extra.weergaveAantal !== undefined ? extra.weergaveAantal : extra.aantal;
+                        total += parseFloat(String(rawVal || 0).replace(',', '.')) || 0;
+                    }
+                } else if (traject === 'cannabis') {
+                    const rawVal = extra.weergaveAantal !== undefined ? extra.weergaveAantal : extra.aantal;
+                    total += convertCannabisAmount(rawVal, extra.eenheid, cannabisTarget);
+                } else {
+                    const rawVal = extra.weergaveAantal !== undefined ? extra.weergaveAantal : extra.aantal;
+                    total += parseFloat(String(rawVal || 0).replace(',', '.')) || 0;
+                }
+            }
+        });
+    }
+
+    return parseFloat(total.toFixed(2));
 }
 
 // Helper: Berekent de dagelijkse limiet op basis van Doelen Stellen
@@ -101,22 +174,25 @@ function getMaxAllowedPerDag(goalData, traject) {
     if (!goalData) return Infinity;
     if (goalData.type === 'stoppen') return 0;
     
-    if (goalData.type === 'minderen') {
+    if (goalData.type === 'minderen' && goalData.minderingItems && goalData.minderingItems.length > 0) {
         if (traject === 'alcohol') {
-            if (goalData.minderingItems && goalData.minderingItems.length > 0) {
-                let maxStGlazen = 0;
-                goalData.minderingItems.forEach(item => {
-                    const liters = parseFloat(String(item.maat || 0).replace(',', '.'));
-                    const perc = parseFloat(String(item.percentage || 0).replace(',', '.'));
-                    const stGl = (liters * (perc / 100)) / 0.01;
-                    maxStGlazen += stGl * (parseFloat(String(item.aantalPerDag || 0).replace(',', '.')));
-                });
-                return maxStGlazen;
-            }
+            let maxStGlazen = 0;
+            goalData.minderingItems.forEach(item => {
+                const liters = parseFloat(String(item.maat || 0).replace(',', '.'));
+                const perc = parseFloat(String(item.percentage || 0).replace(',', '.'));
+                const stGl = (liters * (perc / 100)) / 0.01;
+                maxStGlazen += stGl * (parseFloat(String(item.aantalPerDag || 0).replace(',', '.')));
+            });
+            return maxStGlazen;
+        } else if (traject === 'cannabis') {
+            const targetUnit = getCannabisTargetUnit(goalData);
+            let sum = 0;
+            goalData.minderingItems.forEach(item => {
+                sum += convertCannabisAmount(item.aantalPerDag, item.verpakking, targetUnit);
+            });
+            return sum;
         } else {
-            if (goalData.minderingItems && goalData.minderingItems.length > 0) {
-                return Math.max(...goalData.minderingItems.map(i => parseFloat(String(i.aantalPerDag || Infinity).replace(',', '.'))));
-            }
+            return Math.max(...goalData.minderingItems.map(i => parseFloat(String(i.aantalPerDag || Infinity).replace(',', '.'))));
         }
     }
     return Infinity;
@@ -125,7 +201,7 @@ function getMaxAllowedPerDag(goalData, traject) {
 // Helper: Berekent de wekelijkse limiet
 function getMaxAllowedPerWeek(goalData, traject) {
     if (!goalData || goalData.type === 'stoppen') return 0;
-    if (goalData.type === 'minderen' && goalData.minderingItems) {
+    if (goalData.type === 'minderen' && goalData.minderingItems && goalData.minderingItems.length > 0) {
         if (traject === 'alcohol') {
             let maxStGlazen = 0;
             goalData.minderingItems.forEach(item => {
@@ -135,6 +211,13 @@ function getMaxAllowedPerWeek(goalData, traject) {
                 maxStGlazen += stGl * (parseFloat(String(item.aantalPerWeek || 0).replace(',', '.')));
             });
             return maxStGlazen;
+        } else if (traject === 'cannabis') {
+            const targetUnit = getCannabisTargetUnit(goalData);
+            let sum = 0;
+            goalData.minderingItems.forEach(item => {
+                sum += convertCannabisAmount(item.aantalPerWeek, item.verpakking, targetUnit);
+            });
+            return sum;
         } else {
             return Math.max(...goalData.minderingItems.map(i => parseFloat(String(i.aantalPerWeek || Infinity).replace(',', '.'))));
         }
@@ -153,7 +236,7 @@ export function renderPersoonlijkModule() {
     const opgeslagenProfielfoto = localStorage.getItem('persoonlijkProfielfoto');
 
     function berekenSuccesRatio(regs, middel, goalData) {
-        const trajectRegs = regs.filter(r => r.middel === middel);
+        const trajectRegs = regs.filter(r => isRegRelevantForTraject(r, middel));
         if (!trajectRegs || trajectRegs.length === 0) return { ratio: 0, totaal: 0, gehoudenAanDoel: 0 };
 
         const maxAllowed = getMaxAllowedPerDag(goalData, middel);
@@ -169,9 +252,7 @@ export function renderPersoonlijkModule() {
 
             const key = toDateKey(dateObj);
             if (!groupedByDate[key]) groupedByDate[key] = 0;
-            if (reg.actieType !== 'alternatief') {
-                groupedByDate[key] += getRegAmount(reg, middel);
-            }
+            groupedByDate[key] += getRegAmount(reg, middel, goalData);
         });
 
         const curr = new Date();
@@ -288,11 +369,11 @@ export function renderPersoonlijkModule() {
                 startOfWeek.setDate(now.getDate() + diffToMonday);
                 startOfWeek.setHours(0,0,0,0);
 
-                const trajectRegs = registratiesData.filter(r => r.middel === traject);
+                const trajectRegs = registratiesData.filter(r => isRegRelevantForTraject(r, traject));
                 trajectRegs.forEach(reg => {
                     const regDate = new Date(reg.tijdstip);
-                    if (regDate >= startOfWeek && reg.actieType !== 'alternatief') {
-                        weekTotal += getRegAmount(reg, traject);
+                    if (regDate >= startOfWeek) {
+                        weekTotal += getRegAmount(reg, traject, parsedGoalData);
                     }
                 });
 
@@ -301,7 +382,7 @@ export function renderPersoonlijkModule() {
                 if (weekTotal > maxWeekAllowed) barColor = '#ef4444'; 
                 else if (percentage >= 80) barColor = '#f59e0b'; 
 
-                const eenheidLabel = traject === 'alcohol' ? 'standaardglazen' : 'eenheden';
+                const eenheidLabel = getTrajectUnitLabel(traject, parsedGoalData);
 
                 weekBarHTML = `
                     <div style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed #cbd5e1; box-sizing: border-box; max-width: 100%;">
@@ -352,9 +433,16 @@ export function renderPersoonlijkModule() {
                             </div>
 
                             <div style="box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%;">
-                                <h4 style="margin: 0 0 8px 0; font-size: 15px; font-weight: 700; color: #1e293b;">Voortgang Registraties</h4>
-                                <div class="chart-scroll-container" style="position: relative; width: 100%; max-width: 100%; background: #f8fafc; border-radius: 12px; padding: 8px; box-sizing: border-box; overflow-x: auto; overflow-y: hidden;">
-                                    <div id="grafiek-wrapper-${traject}" style="min-width: 100%; height: 180px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
+                                    <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #1e293b;">Voortgang Registraties</h4>
+                                    <div style="display: flex; align-items: center; gap: 6px; background: #f1f5f9; padding: 3px 6px; border-radius: 10px;">
+                                        <button type="button" id="btn-week-prev-${traject}" title="Vorige week" style="background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; width: 28px; height: 28px; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;">&larr;</button>
+                                        <span id="week-label-${traject}" style="font-size: 12px; font-weight: 700; color: #334155; min-width: 96px; text-align: center;">Deze week</span>
+                                        <button type="button" id="btn-week-next-${traject}" title="Volgende week" style="background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; width: 28px; height: 28px; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;">&rarr;</button>
+                                    </div>
+                                </div>
+                                <div style="position: relative; width: 100%; max-width: 100%; background: #f8fafc; border-radius: 12px; padding: 8px; box-sizing: border-box;">
+                                    <div id="grafiek-wrapper-${traject}" style="width: 100%; height: 190px;">
                                         <canvas id="grafiek-${traject}"></canvas>
                                     </div>
                                 </div>
@@ -448,7 +536,7 @@ export function renderPersoonlijkModule() {
         
         loadChartJS(() => {
             mijnTrajecten.forEach(traject => {
-                const trajectRegs = registratiesData.filter(r => r.middel === traject);
+                const trajectRegs = registratiesData.filter(r => isRegRelevantForTraject(r, traject));
                 
                 const savedGoalStr = localStorage.getItem(`arminius_user_goal_${traject}`);
                 let parsedGoalData = null;
@@ -456,7 +544,35 @@ export function renderPersoonlijkModule() {
                     try { parsedGoalData = JSON.parse(savedGoalStr); } catch(e) {}
                 }
 
-                tekenGrafiek(trajectRegs, `grafiek-${traject}`, parsedGoalData, traject);
+                let weekOffset = 0;
+                const prevBtn = document.getElementById(`btn-week-prev-${traject}`);
+                const nextBtn = document.getElementById(`btn-week-next-${traject}`);
+
+                const renderWeek = () => {
+                    tekenGrafiek(trajectRegs, `grafiek-${traject}`, parsedGoalData, traject, weekOffset);
+                    if (nextBtn) {
+                        nextBtn.disabled = weekOffset >= 0;
+                        nextBtn.style.opacity = weekOffset >= 0 ? '0.35' : '1';
+                        nextBtn.style.cursor = weekOffset >= 0 ? 'default' : 'pointer';
+                    }
+                };
+
+                if (prevBtn) {
+                    prevBtn.addEventListener('click', () => {
+                        weekOffset--;
+                        renderWeek();
+                    });
+                }
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', () => {
+                        if (weekOffset < 0) {
+                            weekOffset++;
+                            renderWeek();
+                        }
+                    });
+                }
+
+                renderWeek();
             });
         });
     }, 50);
@@ -464,83 +580,81 @@ export function renderPersoonlijkModule() {
     return htmlContent;
 }
 
-function tekenGrafiek(registraties, canvasId, goalData, traject) {
+const activeChartInstances = {};
+
+function tekenGrafiek(registraties, canvasId, goalData, traject, weekOffset = 0) {
     const ctx = document.getElementById(canvasId);
     if (!ctx) return;
+
+    // Vorige grafiek op dit canvas netjes opruimen bij wisselen van week
+    if (activeChartInstances[canvasId]) {
+        activeChartInstances[canvasId].destroy();
+        delete activeChartInstances[canvasId];
+    }
+
+    // Bereken maandag t/m zondag van de gekozen week
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const currentDay = now.getDay();
+    const diffToMonday = currentDay === 0 ? -6 : 1 - currentDay;
+
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday + (weekOffset * 7));
+    monday.setHours(0, 0, 0, 0);
+
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+
+    // Weeklabel bijwerken (bijv. "23 nov – 29 nov")
+    const weekLabelEl = document.getElementById(`week-label-${traject}`);
+    if (weekLabelEl) {
+        const startStr = monday.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+        const endStr = sunday.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+        weekLabelEl.textContent = `${startStr} – ${endStr}`;
+    }
 
     if (registraties.length === 0) {
         ctx.parentElement.innerHTML = `<div style="height: 100%; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:13px; font-style:italic; text-align:center; padding: 10px;">Nog geen registraties voor dit traject.</div>`;
         return;
     }
 
-    let maxAllowedPerDag = getMaxAllowedPerDag(goalData, traject);
+    const maxAllowedPerDag = getMaxAllowedPerDag(goalData, traject);
+    const firstRegTs = Math.min(...registraties.map(r => new Date(r.tijdstip).setHours(0, 0, 0, 0)));
+
     const groupedByDate = {};
-    
     registraties.forEach(reg => {
         const dateObj = new Date(reg.tijdstip);
-        dateObj.setHours(0,0,0,0); 
+        dateObj.setHours(0, 0, 0, 0);
         const ts = dateObj.getTime();
-        
-        if (!groupedByDate[ts]) {
-            groupedByDate[ts] = { 
-                hoeveelheid: 0, 
-                label: dateObj.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }) 
-            };
-        }
-        
-        if (reg.actieType !== 'alternatief') {
-            let amount = getRegAmount(reg, traject);
-            groupedByDate[ts].hoeveelheid += amount;
-        }
+        if (!groupedByDate[ts]) groupedByDate[ts] = 0;
+        groupedByDate[ts] += getRegAmount(reg, traject, goalData);
     });
 
-    const minTs = Math.min(...registraties.map(r => new Date(r.tijdstip).setHours(0,0,0,0)));
-    let curr = new Date(minTs);
-    const maxDateObj = new Date();
-    maxDateObj.setHours(0,0,0,0);
-
-    while (curr <= maxDateObj) {
-        const ts = curr.getTime();
-        if (!groupedByDate[ts]) {
-            groupedByDate[ts] = {
-                hoeveelheid: 0,
-                label: curr.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })
-            };
-        }
-        curr.setDate(curr.getDate() + 1);
-    }
-
-    const sortedTimestamps = Object.keys(groupedByDate).sort((a, b) => a - b);
-
+    const dagNamen = ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'];
     const labels = [];
+    const dayTimestamps = [];
     const dataBehaald = [];
     const dataNietBehaald = [];
 
-    sortedTimestamps.forEach(ts => {
-        const dayData = groupedByDate[ts];
-        labels.push(dayData.label);
-        
-        if (dayData.hoeveelheid <= maxAllowedPerDag + 0.01) { 
-            dataBehaald.push(dayData.hoeveelheid);
+    for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const ts = d.getTime();
+        const amount = groupedByDate[ts] || 0;
+
+        labels.push(`${dagNamen[i]} ${d.getDate()}`);
+        dayTimestamps.push(ts);
+
+        if (amount <= maxAllowedPerDag + 0.01) {
+            dataBehaald.push(amount);
             dataNietBehaald.push(0);
         } else {
             dataBehaald.push(0);
-            dataNietBehaald.push(dayData.hoeveelheid);
+            dataNietBehaald.push(amount);
         }
-    });
-
-    const wrapperId = `grafiek-wrapper-${traject}`;
-    const wrapperEl = document.getElementById(wrapperId);
-    if (wrapperEl && labels.length > 7) { 
-        wrapperEl.style.width = `${labels.length * 40}px`;
-        
-        setTimeout(() => {
-            const scrollContainer = wrapperEl.parentElement;
-            if (scrollContainer) {
-                scrollContainer.scrollLeft = scrollContainer.scrollWidth;
-            }
-        }, 100);
     }
+
+    const weekMax = Math.max(...dataBehaald, ...dataNietBehaald);
+    const suggestedMax = weekMax > 0 ? undefined : (maxAllowedPerDag !== Infinity && maxAllowedPerDag > 0 ? maxAllowedPerDag : 5);
 
     const checkmarkPlugin = {
         id: 'checkmarkPlugin',
@@ -550,7 +664,9 @@ function tekenGrafiek(registraties, canvasId, goalData, traject) {
             const nietBehaaldData = chart.data.datasets[1].data;
             
             for (let i = 0; i < behaaldData.length; i++) {
-                if (behaaldData[i] === 0 && nietBehaaldData[i] === 0) {
+                const ts = dayTimestamps[i];
+                // Alleen vinkje tonen op dagen vanaf je eerste registratie t/m vandaag
+                if (behaaldData[i] === 0 && nietBehaaldData[i] === 0 && ts >= firstRegTs && ts <= todayStart) {
                     const xPos = x.getPixelForValue(i);
                     const yPos = y.getPixelForValue(0) - 14; 
                     ctx.save();
@@ -564,7 +680,7 @@ function tekenGrafiek(registraties, canvasId, goalData, traject) {
         }
     };
 
-    new Chart(ctx, {
+    activeChartInstances[canvasId] = new Chart(ctx, {
         type: 'bar',
         plugins: [checkmarkPlugin],
         data: {
@@ -591,9 +707,10 @@ function tekenGrafiek(registraties, canvasId, goalData, traject) {
                 x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10 } } },
                 y: { 
                     stacked: true, 
-                    beginAtZero: true, 
+                    beginAtZero: true,
+                    suggestedMax: suggestedMax,
                     ticks: { font: { size: 10 } },
-                    title: { display: true, text: traject === 'alcohol' ? 'Aantal standaardglazen' : 'Hoeveelheid / Inzet', font: { size: 11, weight: 'bold' } }
+                    title: { display: true, text: traject === 'alcohol' ? 'Aantal standaardglazen' : (traject === 'cannabis' ? `Aantal (${getTrajectUnitLabel(traject, goalData)})` : (traject === 'cocaine' ? 'Hoeveelheid (gram)' : (traject === 'gokken' ? 'Inzet (€)' : 'Hoeveelheid'))), font: { size: 11, weight: 'bold' } }
                 }
             },
             plugins: {
@@ -602,7 +719,7 @@ function tekenGrafiek(registraties, canvasId, goalData, traject) {
                     callbacks: {
                         label: function(context) {
                             if(context.parsed.y === 0) return null;
-                            let unit = traject === 'alcohol' ? ' st.glazen' : '';
+                            let unit = traject === 'alcohol' ? ' st.glazen' : ' ' + getTrajectUnitLabel(traject, goalData);
                             return context.dataset.label + ': ' + context.parsed.y + unit;
                         }
                     }

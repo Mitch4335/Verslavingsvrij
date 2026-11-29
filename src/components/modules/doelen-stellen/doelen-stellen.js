@@ -331,6 +331,15 @@ function getDefaultValuesForDrink(drankType) {
     }
 }
 
+function getDefaultItemForMiddel(middel) {
+    const key = middel.toLowerCase();
+    if (key === 'alcohol') return { drank: 'bier', ...getDefaultValuesForDrink('bier') };
+    if (key === 'cannabis') return { drank: 'Wiet', verpakking: 'Joints', aantalPerDag: '', dagenPerWeek: '', aantalPerWeek: '' };
+    if (key.includes('coca')) return { drank: 'Snuifcocaïne', verpakking: 'gram', aantalPerDag: '', dagenPerWeek: '', aantalPerWeek: '' };
+    if (key === 'gokken') return { drank: 'Online casino', verpakking: 'euro', aantalPerDag: '', dagenPerWeek: '', aantalPerWeek: '' };
+    return { drank: '', verpakking: '', aantalPerDag: '', dagenPerWeek: '', aantalPerWeek: '' };
+}
+
 function validateBaseline() {
     const days = document.getElementById('baseline-days')?.value;
     const amount = document.getElementById('baseline-amount')?.value;
@@ -435,12 +444,7 @@ function setupGoalListeners(onComplete, term) {
         }
 
         if (e.target.id === 'btn-add-mindering-item') {
-            if (term.middel === 'alcohol') {
-                const defaults = getDefaultValuesForDrink('bier');
-                minderingItems.push({ drank: 'bier', ...defaults });
-            } else {
-                minderingItems.push({ drank: '', verpakking: '', aantalPerDag: '', dagenPerWeek: '', aantalPerWeek: '' });
-            }
+            minderingItems.push(getDefaultItemForMiddel(term.middel));
             activeAccordionIndex = minderingItems.length - 1;
             renderMinderingRows(term);
             validateStep3(term);
@@ -647,12 +651,7 @@ function renderSpecificFields(term) {
         `;
 
         if (minderingItems.length === 0) {
-            if (isAlcohol) {
-                const defaults = getDefaultValuesForDrink('bier');
-                minderingItems.push({ drank: 'bier', ...defaults });
-            } else {
-                minderingItems.push({ drank: '', verpakking: '', aantalPerDag: '', dagenPerWeek: '', aantalPerWeek: '' });
-            }
+            minderingItems.push(getDefaultItemForMiddel(term.middel));
         }
         renderMinderingRows(term);
     }
@@ -825,7 +824,51 @@ function renderMinderingRows(term) {
                 </div>
             `;
         } else {
+            const middelKey = term.middel.toLowerCase();
             const safeName = item.drank ? item.drank : 'Nieuw item';
+
+            let watVeldHtml = '';
+            let eenheidVeldHtml = '';
+
+            if (middelKey === 'cannabis') {
+                watVeldHtml = `
+                    <select class="form-input drank-type-select" style="padding: 10px; font-size: 14px; ${fontStyle}">
+                        <option value="Wiet" ${item.drank === 'Wiet' ? 'selected' : ''}>Wiet</option>
+                        <option value="Hasj" ${item.drank === 'Hasj' ? 'selected' : ''}>Hasj</option>
+                    </select>
+                `;
+                eenheidVeldHtml = `
+                    <select class="form-input drank-verpakking-select" style="padding: 10px; font-size: 14px; ${fontStyle}">
+                        <option value="Joints" ${item.verpakking === 'Joints' ? 'selected' : ''}>Aantal joints</option>
+                        <option value="Gram" ${item.verpakking === 'Gram' ? 'selected' : ''}>Gram</option>
+                    </select>
+                `;
+            } else if (middelKey.includes('coca')) {
+                watVeldHtml = `
+                    <select class="form-input drank-type-select" style="padding: 10px; font-size: 14px; ${fontStyle}">
+                        <option value="Snuifcocaïne" ${item.drank === 'Snuifcocaïne' ? 'selected' : ''}>Snuifcocaïne</option>
+                        <option value="Crack / Basecoke" ${item.drank === 'Crack / Basecoke' ? 'selected' : ''}>Crack / Basecoke</option>
+                    </select>
+                `;
+                eenheidVeldHtml = `
+                    <input type="text" class="form-input drank-verpakking-select" value="gram" readonly style="padding: 10px; font-size: 14px; background: #f1f5f9; color: #475569; ${fontStyle}">
+                `;
+            } else if (middelKey === 'gokken') {
+                watVeldHtml = `
+                    <input type="text" class="form-input drank-type-select generic-input" placeholder="Bijv. Online casino, Sportwedden, Gokkast" value="${item.drank}" style="padding: 10px; font-size: 14px; ${fontStyle}">
+                `;
+                eenheidVeldHtml = `
+                    <input type="text" class="form-input drank-verpakking-select" value="euro" readonly style="padding: 10px; font-size: 14px; background: #f1f5f9; color: #475569; ${fontStyle}">
+                `;
+            } else {
+                watVeldHtml = `
+                    <input type="text" class="form-input drank-type-select generic-input" placeholder="Wat precies?" value="${item.drank}" style="padding: 10px; font-size: 14px; ${fontStyle}">
+                `;
+                eenheidVeldHtml = `
+                    <input type="text" class="form-input drank-verpakking-select generic-input" placeholder="Eenheid" value="${item.verpakking}" style="padding: 10px; font-size: 14px; ${fontStyle}">
+                `;
+            }
+
             return `
                 <div class="accordion-item" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
                     <div class="accordion-header" data-index="${index}" style="padding: 14px 16px; background: ${isOpen ? '#f1f5f9' : '#f8fafc'}; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none;">
@@ -839,11 +882,11 @@ function renderMinderingRows(term) {
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                             <div>
                                 <label style="font-size: 14px; font-weight: 600; color: #475569; display: block; margin-bottom: 6px;">Wat precies?</label>
-                                <input type="text" class="form-input drank-type-select generic-input" placeholder="Bijv. Wiet, Gokkast" value="${item.drank}" style="padding: 10px; font-size: 14px; ${fontStyle}">
+                                ${watVeldHtml}
                             </div>
                             <div>
                                 <label style="font-size: 14px; font-weight: 600; color: #475569; display: block; margin-bottom: 6px;">Eenheid</label>
-                                <input type="text" class="form-input drank-verpakking-select generic-input" placeholder="Bijv. gram, euro's, joints" value="${item.verpakking}" style="padding: 10px; font-size: 14px; ${fontStyle}">
+                                ${eenheidVeldHtml}
                             </div>
                         </div>
                         <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 6px; display: grid; gap: 12px;">

@@ -195,72 +195,68 @@ function renderCatalogus() {
             let gedragText = '';
 
             if (reg.actieType === 'drinken' || reg.actieType === 'gebruiken') { 
-                let alcoholItems = [];
-                let overigItems = [];
+                let primaryAlcoholItems = [];
+                let secondaryItems = [];
                 let totalAlcoholGlazen = reg.totaalStandaardGlazen || 0;
-
-                if (rMiddel === 'alcohol' && (details.soort || details.drank)) {
-                    alcoholItems.push({ ...details });
-                } else if (details.soort || details.drank) {
-                    overigItems.push({ ...details, middel: rMiddel });
-                }
-
-                if (reg.extraMiddelen && Array.isArray(reg.extraMiddelen)) {
-                    reg.extraMiddelen.forEach(extra => {
-                        if (extra.type === 'alcohol') {
-                            alcoholItems.push(extra);
-                        } else {
-                            overigItems.push(extra);
-                        }
-                    });
-                }
 
                 gedragText = `<div style="font-weight:700; color:#ef4444; margin-bottom:4px;">⚠️ Wel ${rVoltooid}</div>`;
 
-                if (alcoholItems.length > 0) {
-                    alcoholItems.forEach(item => {
-                        let maatSuffix = item.maat ? ` (${item.maat} ml)` : '';
-                        let qty = item.weergaveAantal !== undefined ? item.weergaveAantal : (item.aantal || '');
-                        gedragText += `• ${qty}x ${item.eenheid || item.verpakking || ''} ${item.soort || item.drank}${maatSuffix}<br>`;
-                    });
-                    gedragText += `<span style="color:#ef4444; font-weight:bold;">(Totaal: ca. ${totalAlcoholGlazen.toFixed(1)} st.glazen)</span><br>`;
-                }
-
-                if (overigItems.length > 0) {
-                    if (alcoholItems.length > 0) {
-                        gedragText += `<div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 15px; color: #475569;">`;
-                        gedragText += `<b>Ook gebruikt:</b><ul style="margin: 4px 0 0 0; padding-left: 16px;">`;
-                        overigItems.forEach(item => {
-                            let qty = item.weergaveAantal !== undefined ? item.weergaveAantal : (item.aantal || '');
-                            if (item.middel === 'gokken' || item.soort === 'Geld ingezet') {
-                                let bedrag = qty || item.berekend || '';
-                                if (!bedrag && item.drank) bedrag = item.drank.replace(/[^0-9]/g, '');
-                                gedragText += `<li>€${bedrag || 'onbekend'} ingezet</li>`;
-                            } else if (item.berekendLabel || item.eenheid) {
-                                let eenheid = item.eenheid || '';
-                                if (eenheid.toLowerCase() === 'joints' && parseFloat(qty) <= 1) eenheid = 'joint';
-                                gedragText += `<li>${qty}${eenheid === 'x' ? 'x' : ' ' + eenheid} ${item.soort || item.drank}</li>`;
-                            } else {
-                                gedragText += `<li>${item.soort || item.drank} (${qty || 'onbekend'})</li>`;
-                            }
-                        });
-                        gedragText += `</ul></div>`;
-                    } else {
-                        overigItems.forEach(item => {
-                            let qty = item.weergaveAantal !== undefined ? item.weergaveAantal : (item.aantal || '');
-                            if (item.middel === 'gokken' || item.soort === 'Geld ingezet') {
-                                let bedrag = qty || item.berekend || '';
-                                if (!bedrag && item.drank) bedrag = item.drank.replace(/[^0-9]/g, '');
-                                gedragText += `€${bedrag || 'onbekend'} ingezet<br>`;
-                            } else if (item.berekendLabel || item.eenheid) {
-                                let eenheid = item.eenheid || '';
-                                if (eenheid.toLowerCase() === 'joints' && parseFloat(qty) <= 1) eenheid = 'joint';
-                                gedragText += `${qty}${eenheid === 'x' ? 'x' : ' ' + eenheid} ${item.soort || item.drank}<br>`;
-                            } else {
-                                gedragText += `${item.soort || item.drank} (${qty || 'onbekend'})<br>`;
-                            }
+                if (rMiddel === 'alcohol') {
+                    if (details.soort || details.drank) primaryAlcoholItems.push({ ...details });
+                    if (reg.extraMiddelen && Array.isArray(reg.extraMiddelen)) {
+                        reg.extraMiddelen.forEach(extra => {
+                            if (extra.type === 'alcohol') primaryAlcoholItems.push(extra);
+                            else secondaryItems.push(extra);
                         });
                     }
+                    if (primaryAlcoholItems.length > 0) {
+                        primaryAlcoholItems.forEach(item => {
+                            let maatSuffix = item.maat ? ` (${item.maat} ml)` : '';
+                            let qty = item.weergaveAantal !== undefined ? item.weergaveAantal : (item.aantal || '');
+                            gedragText += `• ${qty}x ${item.eenheid || item.verpakking || ''} ${item.soort || item.drank}${maatSuffix}<br>`;
+                        });
+                        gedragText += `<span style="color:#ef4444; font-weight:bold;">(Totaal: ca. ${totalAlcoholGlazen.toFixed(1)} st.glazen)</span><br>`;
+                    }
+                } else {
+                    if (details.soort || details.drank) {
+                        let qty = details.weergaveAantal !== undefined ? details.weergaveAantal : (details.aantal || '');
+                        if (rMiddel === 'gokken' || details.soort === 'Geld ingezet') {
+                            let bedrag = qty || details.berekend || '';
+                            gedragText += `€${bedrag || 'onbekend'} ingezet<br>`;
+                        } else if (details.berekendLabel || details.eenheid) {
+                            let eenheid = details.eenheid || '';
+                            if (eenheid.toLowerCase() === 'joints' && parseFloat(qty) <= 1) eenheid = 'joint';
+                            gedragText += `${qty}${eenheid === 'x' ? 'x' : ' ' + eenheid} ${details.soort || details.drank}<br>`;
+                        } else {
+                            gedragText += `${details.soort || details.drank} (${qty || 'onbekend'})<br>`;
+                        }
+                    }
+                    if (reg.extraMiddelen && Array.isArray(reg.extraMiddelen)) {
+                        secondaryItems = [...reg.extraMiddelen];
+                    }
+                }
+
+                if (secondaryItems.length > 0) {
+                    gedragText += `<div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 15px; color: #475569;">`;
+                    gedragText += `<b>Ook gebruikt:</b><ul style="margin: 4px 0 0 0; padding-left: 16px;">`;
+                    secondaryItems.forEach(item => {
+                        let qty = item.weergaveAantal !== undefined ? item.weergaveAantal : (item.aantal || '');
+                        if (item.type === 'alcohol' && item.berekend !== undefined) {
+                            let maatSuffix = item.maat ? ` (${item.maat} ml)` : '';
+                            gedragText += `<li>${qty}x ${item.eenheid || ''} ${item.soort || item.drank}${maatSuffix} <span style="color:#ef4444; font-weight:700;">(ca. ${item.berekend} st.glazen)</span></li>`;
+                        } else if (item.middel === 'gokken' || item.soort === 'Geld ingezet') {
+                            let bedrag = qty || item.berekend || '';
+                            if (!bedrag && item.drank) bedrag = item.drank.replace(/[^0-9]/g, '');
+                            gedragText += `<li>€${bedrag || 'onbekend'} ingezet</li>`;
+                        } else if (item.berekendLabel || item.eenheid) {
+                            let eenheid = item.eenheid || '';
+                            if (eenheid.toLowerCase() === 'joints' && parseFloat(qty) <= 1) eenheid = 'joint';
+                            gedragText += `<li>${qty}${eenheid === 'x' ? 'x' : ' ' + eenheid} ${item.soort || item.drank}</li>`;
+                        } else {
+                            gedragText += `<li>${item.soort || item.drank} (${qty || 'onbekend'})</li>`;
+                        }
+                    });
+                    gedragText += `</ul></div>`;
                 }
 
             } else if (reg.actieType === 'alternatief') {
@@ -466,10 +462,19 @@ window.renderCatalogus = renderCatalogus;
 
 window.editRegistratie = function(id) {
     const registraties = JSON.parse(localStorage.getItem('registratiesData') || '[]');
-    const regToEdit = registraties.find(r => r.id === id);
+    const regToEdit = registraties.find(r => String(r.id) === String(id));
     if (regToEdit) {
-        window.showRegStep('1'); 
         window.renderFormulier(regToEdit);
+        window.showRegStep(1);
+    }
+};
+
+window.deleteRegistratie = function(id) {
+    if (confirm('Weet je zeker dat je deze registratie wilt verwijderen?')) {
+        let registraties = JSON.parse(localStorage.getItem('registratiesData') || '[]');
+        registraties = registraties.filter(r => String(r.id) !== String(id));
+        localStorage.setItem('registratiesData', JSON.stringify(registraties));
+        renderCatalogus();
     }
 };
 
@@ -614,14 +619,14 @@ window.renderFormulier = function(editData = null) {
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                     <div>
                         <label style="font-size: 14px; font-weight: 600; color: #64748b;">Eenheid</label>
-                        <select id="reg-can-eenheid" class="form-input" style="border-radius: 8px; padding: 10px;" onchange="checkStep3Completion()">
+                        <select id="reg-can-eenheid" class="form-input" style="border-radius: 8px; padding: 10px;" onchange="updateCannabisStep('reg-can-aantal', this.value); checkStep3Completion();">
                             <option value="Joints">Joints</option>
                             <option value="Gram">Gram</option>
                         </select>
                     </div>
                     <div>
                         <label style="font-size: 14px; font-weight: 600; color: #64748b;">Hoeveelheid</label>
-                        <input type="number" id="reg-can-aantal" class="form-input" style="border-radius: 8px; padding: 10px;" min="0.1" step="0.5" value="1" oninput="checkStep3Completion()">
+                        <input type="number" id="reg-can-aantal" class="form-input" style="border-radius: 8px; padding: 10px;" min="0.5" step="0.5" value="1" oninput="checkStep3Completion()">
                     </div>
                 </div>
             </div>
@@ -770,9 +775,20 @@ window.renderFormulier = function(editData = null) {
                             <span style="font-size: 24px;">🕒</span>
                             <h3 style="font-size: 18px; color: #1e293b; margin: 0; font-weight: 800;">Tijdstip</h3>
                         </div>
-                        <p style="font-size: 14px; color: #64748b; margin-bottom: 16px; margin-top: 0;">Op welk moment begon de trek?</p>
+                        <p style="font-size: 14px; color: #64748b; margin-bottom: 12px; margin-top: 0;">Op welk moment begon de trek?</p>
                         
-                        <input type="datetime-local" id="reg-tijd" class="form-input" max="${maxDateTime}" style="border-radius: 12px; padding: 12px 14px; border: 1px solid #cbd5e1; width: 100%; box-sizing: border-box;" value="${defaultTime}" onchange="checkStep1Completion()">
+                        <div id="reg-tijd-weergave" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 12px 14px; border-radius: 10px; font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                            📅 <span></span>
+                        </div>
+
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                            <button type="button" class="reg-chip" style="padding: 6px 12px; font-size: 13px;" onclick="setQuickDate('now')">Nu</button>
+                            <button type="button" class="reg-chip" style="padding: 6px 12px; font-size: 13px;" onclick="setQuickDate(0)">Vandaag</button>
+                            <button type="button" class="reg-chip" style="padding: 6px 12px; font-size: 13px;" onclick="setQuickDate(-1)">Gisteren</button>
+                            <button type="button" class="reg-chip" style="padding: 6px 12px; font-size: 13px;" onclick="setQuickDate(-2)">Eergisteren</button>
+                        </div>
+                        
+                        <input type="datetime-local" id="reg-tijd" class="form-input" max="${maxDateTime}" style="border-radius: 12px; padding: 12px 14px; border: 1px solid #cbd5e1; width: 100%; box-sizing: border-box;" value="${defaultTime}" oninput="updateTijdstipWeergave(); checkStep1Completion();" onchange="updateTijdstipWeergave(); checkStep1Completion();">
                     </div>
 
                     <div class="info-block info-block-border-blue stagger-2" style="margin-bottom: 24px;">
@@ -830,7 +846,7 @@ window.renderFormulier = function(editData = null) {
                     </div>
 
                     <div class="button-group stagger-4">
-                        <button type="button" class="btn-secondary" onclick="showRegStep('intro')">&larr; Terug</button>
+                        <button type="button" class="btn-secondary" onclick="${editData ? 'renderCatalogus()' : "showRegStep('intro')"}">&larr; Terug</button>
                         <button type="button" class="btn-primary" id="btn-reg-1-next" disabled>Volgende &rarr;</button>
                     </div>
                 </div>
@@ -1170,13 +1186,137 @@ window.renderFormulier = function(editData = null) {
     
     window._populateStaticChips(alternatiefSuggesties, 'alternatief');
 
+    if (window.updateTijdstipWeergave) window.updateTijdstipWeergave();
+
     if (editData) {
-        setTimeout(prefillFormulier, 100);
+        prefillFormulier();
     }
 }
 
 window.renderCatalogus = renderCatalogus;
 window.renderFormulier = renderFormulier;
+
+function prefillExtraItem(containerId, item) {
+    const soortLower = String(item.soort || item.drank || '').toLowerCase();
+    const eenheidLower = String(item.eenheid || '').toLowerCase();
+    const qty = item.weergaveAantal !== undefined ? item.weergaveAantal : (item.aantal || '');
+    const activeKey = getActiveAddictionKey();
+
+    if (containerId === 'extra-items-container' && activeKey === 'alcohol' && item.type === 'alcohol') {
+        window.addExtraAlcohol();
+        const id = window._extraItemCount;
+        const typeMap = {'bier': 'bier', 'wijn': 'wijn', 'sterke drank': 'sterke drank', 'mixdrank': 'mixdrank', 'cocktail': 'cocktail'};
+        const t = typeMap[soortLower];
+        if (t) {
+            setTimeout(() => {
+                const tEl = document.getElementById(`reg-drank-type-${id}`);
+                if (tEl) tEl.value = t;
+                window.updateAlcoholDropdowns('type', String(id));
+                setTimeout(() => {
+                    const vSelect = document.getElementById(`reg-drank-verpakking-${id}`);
+                    if (vSelect && item.eenheid) {
+                        for (let i = 0; i < vSelect.options.length; i++) {
+                            if (vSelect.options[i].text.toLowerCase().includes(eenheidLower)) {
+                                vSelect.selectedIndex = i; break;
+                            }
+                        }
+                    }
+                    window.updateAlcoholDropdowns('verpakking', String(id));
+                    setTimeout(() => {
+                        const mSelect = document.getElementById(`reg-drank-maat-${id}`);
+                        if (mSelect && item.maat) mSelect.value = item.maat;
+                        const aInp = document.getElementById(`reg-drank-aantal-${id}`);
+                        if (aInp) aInp.value = qty || 1;
+                        window.calcStandaardGlazen();
+                    }, 30);
+                }, 30);
+            }, 20);
+        }
+        return;
+    }
+
+    window.addExtraSubstance(containerId);
+    const id = window._extraItemCount;
+
+    let detectedType = 'Ander middel (zelf invullen)';
+    const alcMap = {'bier': 'bier', 'wijn': 'wijn', 'sterke drank': 'sterke drank', 'mixdrank': 'mixdrank', 'cocktail': 'cocktail'};
+    if (item.type === 'alcohol' || alcMap[soortLower]) {
+        detectedType = 'Alcohol';
+    } else if (soortLower.includes('wiet') || soortLower.includes('hasj') || eenheidLower.includes('joint')) {
+        detectedType = 'Cannabis';
+    } else if (soortLower.includes('coca') || soortLower.includes('crack') || soortLower.includes('basecoke')) {
+        detectedType = 'Cocaïne';
+    } else if (soortLower === 'geld ingezet' || soortLower.includes('gok') || eenheidLower === 'euro') {
+        detectedType = 'Gokken';
+    } else if (soortLower.includes('sigaret') || soortLower.includes('sigaar') || soortLower.includes('sjekkie')) {
+        detectedType = 'Nicotine';
+    }
+
+    setTimeout(() => {
+        const typeSelect = document.querySelector(`#extra-sub-${id} .extra-sub-type`);
+        if (!typeSelect) return;
+
+        const hasOption = Array.from(typeSelect.options).some(o => o.value === detectedType);
+        const chosenType = hasOption ? detectedType : 'Ander middel (zelf invullen)';
+        typeSelect.value = chosenType;
+        window.renderExtraSubFields(id, chosenType);
+
+        setTimeout(() => {
+            if (chosenType === 'Alcohol') {
+                const t = alcMap[soortLower] || 'bier';
+                const tEl = document.getElementById(`reg-drank-type-${id}`);
+                if (tEl) tEl.value = t;
+                window.updateAlcoholDropdowns('type', String(id));
+                setTimeout(() => {
+                    const vSelect = document.getElementById(`reg-drank-verpakking-${id}`);
+                    if (vSelect && item.eenheid) {
+                        for (let i = 0; i < vSelect.options.length; i++) {
+                            if (vSelect.options[i].text.toLowerCase().includes(eenheidLower)) {
+                                vSelect.selectedIndex = i; break;
+                            }
+                        }
+                    }
+                    window.updateAlcoholDropdowns('verpakking', String(id));
+                    setTimeout(() => {
+                        const mSelect = document.getElementById(`reg-drank-maat-${id}`);
+                        if (mSelect && item.maat) mSelect.value = item.maat;
+                        const aInp = document.getElementById(`reg-drank-aantal-${id}`);
+                        if (aInp) aInp.value = qty || 1;
+                        if (window.calcExtraAlcoholGlazen) window.calcExtraAlcoholGlazen(String(id));
+                    }, 30);
+                }, 30);
+            } else if (chosenType === 'Cannabis') {
+                const wEl = document.querySelector(`#extra-sub-${id} .extra-sub-can-wat`);
+                const eEl = document.querySelector(`#extra-sub-${id} .extra-sub-can-eenheid`);
+                const aEl = document.querySelector(`#extra-sub-${id} .extra-sub-can-aantal`);
+                if (wEl && item.soort) wEl.value = item.soort;
+                if (eEl && item.eenheid) {
+                    eEl.value = eenheidLower.includes('gram') ? 'Gram' : 'Joints';
+                    window.updateCannabisStep(`extra-sub-can-aantal-${id}`, eEl.value);
+                }
+                if (aEl) aEl.value = qty || 1;
+            } else if (chosenType === 'Cocaïne') {
+                const wEl = document.querySelector(`#extra-sub-${id} .extra-sub-coc-wat`);
+                const aEl = document.querySelector(`#extra-sub-${id} .extra-sub-coc-aantal`);
+                if (wEl && item.soort) wEl.value = item.soort;
+                if (aEl) aEl.value = qty || 1;
+            } else if (chosenType === 'Gokken') {
+                const aEl = document.querySelector(`#extra-sub-${id} .extra-sub-gok-aantal`);
+                if (aEl) aEl.value = qty || 50;
+            } else if (chosenType === 'Nicotine') {
+                const wEl = document.querySelector(`#extra-sub-${id} .extra-sub-nic-wat`);
+                const aEl = document.querySelector(`#extra-sub-${id} .extra-sub-nic-aantal`);
+                if (wEl && item.soort) wEl.value = item.soort;
+                if (aEl) aEl.value = qty || 1;
+            } else {
+                const customName = document.querySelector(`#extra-sub-${id} .extra-sub-custom-name`);
+                const aantalInp = document.querySelector(`#extra-sub-${id} .extra-sub-aantal`);
+                if (customName) customName.value = item.soort || '';
+                if (aantalInp) aantalInp.value = qty || '';
+            }
+        }, 15);
+    }, 15);
+}
 
 function prefillFormulier() {
     if (regData.plaats) window.restoreChips('locatie', [regData.plaats]);
@@ -1193,22 +1333,7 @@ function prefillFormulier() {
             }
             if (regData.extraMiddelen) {
                 regData.extraMiddelen.forEach(item => {
-                    window.addExtraSubstance('alt-extra-items-container');
-                    const id = window._extraItemCount;
-                    setTimeout(() => {
-                        const typeSelect = document.querySelector(`#extra-sub-${id} .extra-sub-type`);
-                        if (typeSelect) {
-                            typeSelect.value = 'Ander middel (zelf invullen)';
-                            window.renderExtraSubFields(id, 'Ander middel (zelf invullen)');
-                            setTimeout(() => {
-                                const customName = document.querySelector(`#extra-sub-${id} .extra-sub-custom-name`);
-                                const aantalInp = document.querySelector(`#extra-sub-${id} .extra-sub-aantal`);
-                                if (customName) customName.value = item.soort || '';
-                                let qty = item.weergaveAantal !== undefined ? item.weergaveAantal : item.aantal;
-                                if (aantalInp) aantalInp.value = qty || '';
-                            }, 10);
-                        }
-                    }, 10);
+                    prefillExtraItem('alt-extra-items-container', item);
                 });
             }
         } else if (regData.actieType === 'drinken') {
@@ -1258,26 +1383,16 @@ function prefillFormulier() {
 
             if (regData.extraMiddelen) {
                 regData.extraMiddelen.forEach(item => {
-                    window.addExtraSubstance('extra-items-container');
-                    const id = window._extraItemCount;
-                    setTimeout(() => {
-                        const typeSelect = document.querySelector(`#extra-sub-${id} .extra-sub-type`);
-                        if (typeSelect) {
-                            typeSelect.value = 'Ander middel (zelf invullen)';
-                            window.renderExtraSubFields(id, 'Ander middel (zelf invullen)');
-                            setTimeout(() => {
-                                const customName = document.querySelector(`#extra-sub-${id} .extra-sub-custom-name`);
-                                const aantalInp = document.querySelector(`#extra-sub-${id} .extra-sub-aantal`);
-                                if (customName) customName.value = item.soort || '';
-                                let qty = item.weergaveAantal !== undefined ? item.weergaveAantal : item.aantal;
-                                if (aantalInp) aantalInp.value = qty || '';
-                            }, 10);
-                        }
-                    }, 10);
+                    prefillExtraItem('extra-items-container', item);
                 });
             }
         }
     }
+
+    if (window.updateTijdstipWeergave) window.updateTijdstipWeergave();
+    window.checkStep1Completion();
+    window.checkStep2Completion();
+    window.checkStep3Completion();
 }
 
 // Hier zit de unieke emoji bibliotheek voor elk mogelijk effect
@@ -1512,37 +1627,81 @@ window.renderExtraSubFields = function(id, type) {
     const container = document.getElementById(`extra-sub-fields-${id}`);
     if (!container) return;
     
-    if (type === 'Cannabis') {
+    if (type === 'Alcohol') {
+        container.innerHTML = `
+            <div style="display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 8px;">
+                <label style="font-size: 13px; font-weight: 600; color: #64748b;">Soort drank</label>
+                <select id="reg-drank-type-${id}" class="form-input" style="border-radius: 8px; padding: 8px;" onchange="updateAlcoholDropdowns('type', '${id}')">
+                    <option value="" selected disabled>-- Kies soort --</option>
+                    <option value="bier">Bier</option>
+                    <option value="wijn">Wijn</option>
+                    <option value="sterke drank">Sterke drank</option>
+                    <option value="mixdrank">Mixdrank</option>
+                    <option value="cocktail">Cocktail</option>
+                </select>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                <div>
+                    <label style="font-size: 13px; font-weight: 600; color: #64748b;">Verpakking / Type</label>
+                    <select id="reg-drank-verpakking-${id}" class="form-input" style="border-radius: 8px; padding: 8px;" onchange="updateAlcoholDropdowns('verpakking', '${id}')">
+                        <option value="" selected disabled>-- Kies eerst soort --</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 13px; font-weight: 600; color: #64748b;">Aantal eenheden</label>
+                    <input type="number" id="reg-drank-aantal-${id}" class="form-input" style="border-radius: 8px; padding: 8px;" min="1" value="1" oninput="calcExtraAlcoholGlazen('${id}')">
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div>
+                    <label style="font-size: 13px; font-weight: 600; color: #64748b;">Maat</label>
+                    <select id="reg-drank-maat-${id}" class="form-input" style="border-radius: 8px; padding: 8px;" onchange="calcExtraAlcoholGlazen('${id}')">
+                        <option value="" selected disabled>-- Kies maat --</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 13px; font-weight: 600; color: #64748b;">Alcohol %</label>
+                    <select id="reg-drank-percentage-${id}" class="form-input" style="border-radius: 8px; padding: 8px;" onchange="calcExtraAlcoholGlazen('${id}')">
+                        <option value="" selected disabled>-- Kies percentage --</option>
+                    </select>
+                </div>
+            </div>
+            <div id="calc-result-${id}" style="font-weight: 700; color: #2563eb; font-size: 13.5px; text-align: center; margin-top: 10px;"></div>
+        `;
+    } else if (type === 'Cannabis') {
         container.innerHTML = `
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
                 <select class="form-input extra-sub-can-wat" style="border-radius: 8px; padding: 8px;">
                     <option value="Wiet">Wiet</option>
                     <option value="Hasj">Hasj</option>
                 </select>
-                <select class="form-input extra-sub-can-eenheid" style="border-radius: 8px; padding: 8px;">
+                <select class="form-input extra-sub-can-eenheid" style="border-radius: 8px; padding: 8px;" onchange="updateCannabisStep('extra-sub-can-aantal-${id}', this.value)">
                     <option value="Joints">Joints</option>
                     <option value="Gram">Gram</option>
                 </select>
             </div>
-            <div style="display: grid; grid-template-columns: 1fr; gap: 8px;">
-                <input type="number" class="form-input extra-sub-can-aantal" style="border-radius: 8px; padding: 8px;" min="0.1" step="0.5" value="1" placeholder="Aantal">
+            <div style="display: grid; grid-template-columns: 1fr; gap: 4px;">
+                <label style="font-size: 13px; font-weight: 600; color: #64748b;">Hoeveelheid</label>
+                <input type="number" id="extra-sub-can-aantal-${id}" class="form-input extra-sub-can-aantal" style="border-radius: 8px; padding: 8px;" min="0.5" step="0.5" value="1" placeholder="Aantal">
             </div>
         `;
     } else if (type === 'Cocaïne') {
         container.innerHTML = `
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+            <div style="display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 8px;">
                 <select class="form-input extra-sub-coc-wat" style="border-radius: 8px; padding: 8px;">
                     <option value="Snuifcocaïne">Snuifcocaïne</option>
                     <option value="Crack / Basecoke">Crack / Basecoke</option>
                 </select>
             </div>
-            <div style="display: grid; grid-template-columns: 1fr; gap: 8px;">
+            <div style="display: grid; grid-template-columns: 1fr; gap: 4px;">
+                <label style="font-size: 13px; font-weight: 600; color: #64748b;">Hoeveelheid (in gram)</label>
                 <input type="number" class="form-input extra-sub-coc-aantal" style="border-radius: 8px; padding: 8px;" min="0.1" step="0.1" value="1.0" placeholder="Aantal in gram">
             </div>
         `;
     } else if (type === 'Gokken') {
         container.innerHTML = `
-            <div style="display: grid; grid-template-columns: 1fr; gap: 8px;">
+            <div style="display: grid; grid-template-columns: 1fr; gap: 4px;">
+                <label style="font-size: 13px; font-weight: 600; color: #64748b;">Ingezet bedrag (€)</label>
                 <input type="number" class="form-input extra-sub-gok-aantal" style="border-radius: 8px; padding: 8px;" min="0" step="10" value="50" placeholder="Ingezet bedrag (€)">
             </div>
         `;
@@ -1575,6 +1734,83 @@ window.renderExtraSubFields = function(id, type) {
     }
 };
 
+window.updateCannabisStep = function(inputId, eenheid) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    if (eenheid === 'Gram') {
+        inp.min = '0.1';
+        inp.step = '0.1';
+    } else {
+        inp.min = '0.5';
+        inp.step = '0.5';
+        if (parseFloat(inp.value) < 0.5) inp.value = '1';
+    }
+};
+
+window.updateTijdstipWeergave = function() {
+    const inputEl = document.getElementById('reg-tijd');
+    const displayEl = document.querySelector('#reg-tijd-weergave span');
+    if (!inputEl || !displayEl) return;
+
+    const val = inputEl.value;
+    if (!val) {
+        displayEl.textContent = 'Kies een datum en tijdstip';
+        return;
+    }
+
+    const d = new Date(val);
+    if (isNaN(d.getTime())) {
+        displayEl.textContent = val;
+        return;
+    }
+
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const selStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const diffDays = Math.round((selStart - todayStart) / (1000 * 60 * 60 * 24));
+
+    const dagNaam = d.toLocaleDateString('nl-NL', { weekday: 'long' });
+    const datumDeel = d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' });
+    const tijdDeel = d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+
+    const dagHoofdletter = dagNaam.charAt(0).toUpperCase() + dagNaam.slice(1);
+    let prefix = '';
+    if (diffDays === 0) prefix = 'Vandaag • ';
+    else if (diffDays === -1) prefix = 'Gisteren • ';
+    else if (diffDays === -2) prefix = 'Eergisteren • ';
+
+    displayEl.textContent = `${prefix}${dagHoofdletter} ${datumDeel} om ${tijdDeel}`;
+};
+
+window.setQuickDate = function(daysOffset) {
+    const inputEl = document.getElementById('reg-tijd');
+    if (!inputEl) return;
+
+    const now = new Date();
+    let target = new Date();
+
+    if (daysOffset === 'now') {
+        target = now;
+    } else {
+        const currentVal = inputEl.value ? new Date(inputEl.value) : now;
+        const hours = !isNaN(currentVal.getTime()) ? currentVal.getHours() : now.getHours();
+        const minutes = !isNaN(currentVal.getTime()) ? currentVal.getMinutes() : now.getMinutes();
+
+        target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysOffset, hours, minutes);
+        if (target > now) target = now;
+    }
+
+    const y = target.getFullYear();
+    const m = String(target.getMonth() + 1).padStart(2, '0');
+    const day = String(target.getDate()).padStart(2, '0');
+    const h = String(target.getHours()).padStart(2, '0');
+    const min = String(target.getMinutes()).padStart(2, '0');
+
+    inputEl.value = `${y}-${m}-${day}T${h}:${min}`;
+    window.updateTijdstipWeergave();
+    window.checkStep1Completion();
+};
+
 window.showRegStep = function(stepId) {
     window.scrollTo(0, 0);
 
@@ -1605,6 +1841,10 @@ window.showRegStep = function(stepId) {
             else if (stepId == 4) bar.style.width = '100%';
         }
     }
+
+    if (stepId == 1 && window.checkStep1Completion) window.checkStep1Completion();
+    if (stepId == 2 && window.checkStep2Completion) window.checkStep2Completion();
+    if (stepId == 3 && window.checkStep3Completion) window.checkStep3Completion();
 
     if (stepId == 4) {
         populateStep4Effects();
@@ -1668,6 +1908,24 @@ window.updateAlcoholDropdowns = function(source, idSuffix = '') {
     }
 
     window.calcStandaardGlazen();
+    if (idSuffix && window.calcExtraAlcoholGlazen) {
+        window.calcExtraAlcoholGlazen(idSuffix);
+    }
+};
+
+window.calcExtraAlcoholGlazen = function(id) {
+    const typeEl = document.getElementById(`reg-drank-type-${id}`);
+    const display = document.getElementById(`calc-result-${id}`);
+    if (!display) return;
+    if (!typeEl || !typeEl.value) {
+        display.innerHTML = '';
+        return;
+    }
+    const maat = parseFloat(document.getElementById(`reg-drank-maat-${id}`)?.value) || 0;
+    const perc = parseFloat(document.getElementById(`reg-drank-percentage-${id}`)?.value) || 0;
+    const aantal = parseInt(document.getElementById(`reg-drank-aantal-${id}`)?.value) || 0;
+    const glazen = (maat * perc) / 1000 * aantal;
+    display.innerHTML = glazen > 0 ? `Berekend: ca. ${glazen.toFixed(1)} standaardglazen` : '';
 };
 
 window.calcStandaardGlazen = function() {
@@ -1990,6 +2248,36 @@ window.finishRegistratie = function() {
         targetContainer.querySelectorAll('.extra-substance-block').forEach(block => {
             const typeSelect = block.querySelector('.extra-sub-type');
             let type = typeSelect ? typeSelect.value : '';
+
+            if (type === 'Alcohol') {
+                const id = block.id.replace('extra-sub-', '');
+                const drankSelect = document.getElementById(`reg-drank-type-${id}`);
+                const drankType = drankSelect ? drankSelect.options[drankSelect.selectedIndex]?.text : '';
+                const verpakkingSelect = document.getElementById(`reg-drank-verpakking-${id}`);
+                let verpakking = verpakkingSelect ? verpakkingSelect.options[verpakkingSelect.selectedIndex]?.text || '' : '';
+                if (verpakking.includes('bijv.')) { verpakking = verpakking.split(' (')[0]; }
+
+                const aantal = parseInt(document.getElementById(`reg-drank-aantal-${id}`)?.value) || 1;
+                const maatVal = document.getElementById(`reg-drank-maat-${id}`)?.value || '';
+                const maat = parseFloat(maatVal) || 0;
+                const perc = parseFloat(document.getElementById(`reg-drank-percentage-${id}`)?.value) || 0;
+                const glazen = (maat * perc) / 1000 * aantal;
+
+                if (drankType && !drankType.startsWith('--')) {
+                    masterTotaalStandaardGlazen += glazen;
+                    verzameldeExtraMiddelen.push({
+                        type: 'alcohol',
+                        soort: drankType,
+                        eenheid: verpakking,
+                        weergaveAantal: aantal,
+                        berekend: parseFloat(glazen.toFixed(1)),
+                        berekendLabel: 'standaardglazen',
+                        maat: maatVal
+                    });
+                }
+                return;
+            }
+
             let soort = type;
             let aantal = '';
             let eenheid = '';

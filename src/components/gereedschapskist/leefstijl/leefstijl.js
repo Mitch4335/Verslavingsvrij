@@ -337,6 +337,28 @@ export async function renderLeefstijlModule(containerElement, onBackToKist) {
                         </div>
             `;
 
+            // --- SCAN BOVENAAN ---
+            if (!batterijScores) {
+                html += `
+                    <div class="scan-card stagger-1" style="margin-bottom: 24px;">
+                        <div style="font-size: 36px; margin-bottom: 8px;">🔋</div>
+                        <h4 style="margin: 0 0 6px 0; color: #1e293b; font-size: 18px;">Check je fundament</h4>
+                        <p style="color: #64748b; font-size: 14px; margin: 0 0 16px 0; line-height: 1.5;">
+                            Met 12 korte vragen zie je direct bij elk thema hoe vol jouw batterij op dit moment is.
+                        </p>
+                        <button class="btn-primary start-scan-btn">Doe de Leefstijl Scan</button>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="stagger-1" style="margin-bottom: 20px;">
+                        <button class="btn-secondary start-scan-btn" style="width: 100%; font-size: 15px; padding: 12px 20px;">
+                            🔄 Leefstijl Scan opnieuw doen
+                        </button>
+                    </div>
+                `;
+            }
+
             // --- MIJN ACTIES VOOR DEZE WEEK ---
             html += `
                 <h3 class="sectie-titel stagger-1">Mijn acties voor deze week</h3>
@@ -369,22 +391,7 @@ export async function renderLeefstijlModule(containerElement, onBackToKist) {
 
             // --- GECOMBINEERDE SECTIE: BATTERIJ & THEMA'S ---
             html += `<h3 class="sectie-titel stagger-2">Jouw fundament & thema's</h3>`;
-
-            if (!batterijScores) {
-                html += `
-                    <div class="scan-card stagger-2" style="margin-bottom: 16px;">
-                        <div style="font-size: 36px; margin-bottom: 8px;">🔋</div>
-                        <h4 style="margin: 0 0 6px 0; color: #1e293b; font-size: 18px;">Check je fundament</h4>
-                        <p style="color: #64748b; font-size: 14px; margin: 0 0 16px 0; line-height: 1.5;">
-                            Met 12 korte vragen zie je direct bij elk thema hoe vol jouw batterij op dit moment is.
-                        </p>
-                        <button class="btn-primary start-scan-btn">Doe de Leefstijl Scan</button>
-                    </div>
-                `;
-            } else {
-                html += `<p class="stagger-2" style="font-size: 14px; color: #475569; margin: 0 0 14px 0;">Tik op een thema voor concrete acties en achtergrondinformatie.</p>`;
-            }
-
+            html += `<p class="stagger-2" style="font-size: 14px; color: #475569; margin: 0 0 14px 0;">Tik op een thema voor concrete acties en achtergrondinformatie.</p>`;
             html += `<div class="stagger-3">`;
 
             Object.keys(leefstijlData).forEach((key) => {
@@ -409,19 +416,8 @@ export async function renderLeefstijlModule(containerElement, onBackToKist) {
                 `;
             });
 
-            html += `</div>`;
-
-            if (batterijScores) {
-                html += `
-                    <div class="stagger-4" style="text-align: center; margin-top: 16px;">
-                        <button class="btn-secondary start-scan-btn" style="display: inline-flex; width: auto; font-size: 15px; padding: 10px 20px;">
-                            🔄 Scan opnieuw doen
-                        </button>
-                    </div>
-                `;
-            }
-
             html += `
+                        </div>
                         <div class="stagger-4" style="margin-top: 32px;">
                             <button id="btn-terug-kist" class="btn-secondary">&larr; Terug naar Hulpmiddelen</button>
                         </div>
@@ -520,7 +516,7 @@ export async function renderLeefstijlModule(containerElement, onBackToKist) {
                                                 <div class="tip-icon">💡</div>
                                                 <p class="tip-text" style="margin: 0;">${tip.uitleg}</p>
                                             </div>
-                                            <button type="button" class="btn-toggle-actie" <button type="button" class="btn-toggle-actie" data-variant="focus" data-domein="${activeThema}" data-tekst="${escapeHtml(tip.actie)}" style="width: 100%; padding: 14px 16px; border-radius: 10px; border: none; background: ${gekozen ? '#10b981' : '#2563eb'}; color: #ffffff; font-weight: 700; font-size: 15px; text-align: left; cursor: pointer; font-family: inherit; line-height: 1.4; transition: background 0.2s;">
+                                            <button type="button" class="btn-toggle-actie" data-variant="focus" data-domein="${activeThema}" data-tekst="${escapeHtml(tip.actie)}" style="width: 100%; padding: 14px 16px; border-radius: 10px; border: none; background: ${gekozen ? '#10b981' : '#2563eb'}; color: #ffffff; font-weight: 700; font-size: 15px; text-align: left; cursor: pointer; font-family: inherit; line-height: 1.4; transition: background 0.2s;">
                                                 ${gekozen ? '✅ Gekozen: ' : '➕ '}${escapeHtml(tip.actie)}
                                             </button>
                                         </li>
