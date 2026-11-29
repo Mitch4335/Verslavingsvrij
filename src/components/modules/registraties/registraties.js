@@ -1061,7 +1061,7 @@ window.renderFormulier = function(editData = null) {
             <section class="wizard-step" id="reg-step-5" style="display: none;">
                 <div style="max-width: 700px; margin: 0 auto; padding: 20px; font-family: inherit; text-align: center; margin-top: 40px;">
                     <div style="font-size: 64px; margin-bottom: 16px;">🏆</div>
-                    <h2 style="font-size: 28px; font-weight: 800; color: #1e293b; margin-bottom: 12px;">Goed bezig!</h2>
+                    <h2 style="font-size: 28px; font-weight: 800; color: #1e293b; margin-bottom: 12px;">Goed dat je het hebt geregistreerd!</h2>
                     <p style="font-size: 16px; color: #475569; line-height: 1.6; margin-bottom: 32px; max-width: 400px; margin-left: auto; margin-right: auto;">
                         Je registratie is succesvol opgeslagen. Elk moment dat je vastlegt, helpt je om patronen beter te begrijpen en sterker te staan in je herstel.
                     </p>
