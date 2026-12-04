@@ -1,6 +1,6 @@
 {
-  "name": "Minderen",
-  "short_name": "Minderen - middelen/gokken onder controle",
+  "name": "Minderen - middelen/gokken onder controle",
+  "short_name": "Minderen",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
