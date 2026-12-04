@@ -55,76 +55,76 @@ const scanVragen = [
 
 const praktischeTips = {
     voeding: {
-        titel: "Voeding Opladen",
-        intro: "Kies voor pure brandstof. Tik op de acties die je deze week wilt toepassen.",
+        titel: "Voeding opladen",
+        intro: "Kies voor pure brandstof. Tik op de acties die je deze week wilt uitproberen.",
         tips: [
             {
-                uitleg: "Lees het etiket: heeft een product een lange lijst met suikers en onbekende toevoegingen? Laat het dan liggen.",
+                uitleg: "Kijk eens op het etiket: staat er een lange lijst met suikers en onbekende toevoegingen op? Laat het dan vaker liggen.",
                 actie: "Deze week laat ik producten met een lange ingrediëntenlijst vaker liggen."
             },
             {
-                uitleg: "Het beste etiket is géén etiket: pure producten zoals groente, fruit, ongezouten noten en eieren hebben geen ingrediëntenlijst nodig.",
+                uitleg: "Het beste etiket is géén etiket: pure producten zoals groente, fruit, ongezouten noten en eieren hebben geen lijstje nodig.",
                 actie: "Deze week kies ik elke dag voor onbewerkte producten zoals groente, fruit, noten of eieren."
             },
             {
-                uitleg: "Zet een vol glas water naast je bed en drink dit direct leeg zodra je wakker wordt.",
+                uitleg: "Zet 's avonds een vol glas water naast je bed en drink het meteen leeg als je wakker wordt.",
                 actie: "Deze week begin ik elke ochtend met een groot glas water."
             }
         ],
         kleur: '#eab308'
     },
     slaap: {
-        titel: "Slaap Opladen",
-        intro: "Slaap is het belangrijkste herstelmoment voor je brein. Kies wat je deze week gaat uitproberen.",
+        titel: "Slaap opladen",
+        intro: "Goed slapen is de basis voor je herstel. Kies wat je deze week gaat uitproberen.",
         tips: [
             {
-                uitleg: "You snooze, you lose: zet je wekker buiten handbereik. Door te snoozen verlies je juist je meest waardevolle diepe slaap of REM-slaap.",
+                uitleg: "Blijf niet snoozen: zet je wekker buiten handbereik. Die extra tien minuten leveren geen diepe rust op, maar maken je vaak juist suf.",
                 actie: "Deze week zet ik mijn wekker buiten handbereik om niet meer te snoozen."
             },
             {
-                uitleg: "Plan een 'piekerkwartier' eerder op de avond. Schrijf je gedachten van je af, zodat je hoofd leeg is als je naar bed gaat.",
+                uitleg: "Plan eerder op de avond een 'piekerkwartier'. Schrijf je gedachten van je af, zodat je hoofd rustiger is als je naar bed gaat.",
                 actie: "Deze week plan ik 's avonds een kort piekerkwartier in om mijn hoofd leeg te maken."
             },
             {
-                uitleg: "Zet de verwarming in je slaapkamer uit. Een koele kamer (tussen de 15 en 18 graden) helpt je lichaam om in de diepe slaap te komen.",
+                uitleg: "Zet de verwarming in je slaapkamer uit. Een koele, donkere kamer (rond de 16 tot 18 graden) helpt je lichaam om dieper te slapen.",
                 actie: "Deze week zorg ik voor een koele, donkere slaapkamer."
             }
         ],
         kleur: '#8b5cf6'
     },
     structuur: {
-        titel: "Structuur & Stress Opladen",
-        intro: "Breng je zenuwstelsel tot rust door kleine ankers in je dag te bouwen.",
+        titel: "Structuur & stress opladen",
+        intro: "Breng rust in je dag door kleine, vaste ankers te bouwen.",
         tips: [
             {
-                uitleg: "Maak je bed op zodra je wakker wordt. Dit piepkleine succes activeert direct een gevoel van structuur en controle.",
+                uitleg: "Maak je bed op zodra je opstaat. Het is een kleine moeite, maar je begint je dag direct met een gevoel van orde en regie.",
                 actie: "Deze week maak ik elke ochtend direct mijn bed op als eerste vaste anker."
             },
             {
-                uitleg: "Gebruik de 4-7-8 methode als je onrust voelt: adem 4 seconden in, houd 7 seconden vast, en adem 8 seconden uit.",
-                actie: "Deze week gebruik ik de 4-7-8 ademhaling zodra ik onrust of spanning voel."
+                uitleg: "Gebruik de 4-7-8-ademhaling als je onrust voelt: adem 4 seconden rustig in, houd 7 seconden vast en adem 8 seconden langzaam uit.",
+                actie: "Deze week gebruik ik de 4-7-8-ademhaling zodra ik onrust of spanning voel."
             },
             {
-                uitleg: "Voorkom 'alles-of-niets' denken. Een kleine misstap is slechts een 'glijmoment', geen volledige terugval.",
-                actie: "Deze week pak ik na een klein glijmoment direct mijn normale routine weer op."
+                uitleg: "Trap niet in alles-of-niets-denken. Een uitglijder betekent niet dat alles mislukt is; pak daarna gewoon je normale ritme weer op.",
+                actie: "Deze week pak ik na een uitglijder direct mijn normale routine weer op."
             }
         ],
         kleur: '#3b82f6'
     },
     beweging: {
-        titel: "Beweging Opladen",
-        intro: "Je hoeft niet direct topsport te bedrijven. Kleine, haalbare beweegmomenten maken het verschil.",
+        titel: "Beweging opladen",
+        intro: "Je hoeft echt geen topsporter te zijn. Kleine, haalbare beweegmomenten maken al verschil.",
         tips: [
             {
-                uitleg: "Gebruik de 2-minutenregel: onderbreek het zitten elke 30 tot 60 minuten met slechts 1 tot 2 minuten beweging.",
+                uitleg: "Gebruik de 2-minutenregel: onderbreek lang zitten elk uur door even 1 tot 2 minuten op te staan, te rekken of een rondje te lopen.",
                 actie: "Deze week sta ik tijdens het zitten elk uur even 2 minuten op om te bewegen."
             },
             {
-                uitleg: "Maak bewegen ongemerkt onderdeel van je routine: loop rond tijdens het telefoneren of neem altijd de trap.",
+                uitleg: "Maak bewegen onderdeel van wat je toch al doet: loop rond tijdens het bellen of neem vaker de trap.",
                 actie: "Deze week pak ik vaker de trap of loop ik rond tijdens het bellen."
             },
             {
-                uitleg: "Ga naar buiten. Buiten wandelen of in de natuur zijn verlaagt direct je stresshormonen.",
+                uitleg: "Ga elke dag even naar buiten. Daglicht en frisse lucht helpen je lichaam om spanning los te laten.",
                 actie: "Deze week ga ik elke dag even naar buiten voor daglicht en frisse lucht."
             }
         ],
@@ -135,85 +135,85 @@ const praktischeTips = {
 // --- DATA VOOR DE KENNISBANK (MET CONCRETE ACTIE PER LES) ---
 const leefstijlData = {
     voeding: {
-        titel: "Voeding & Energie", kort: "Voeding", subtitel: "Kies de juiste brandstof", icon: "🍏", bg: "#fefce8",
-        intro: "Eten is meer dan vulling; het geeft je hersenen de energie die nodig is om de dag rustig door te komen.",
+        titel: "Voeding & energie", kort: "Voeding", subtitel: "Kies de juiste brandstof", icon: "🍏", bg: "#fefce8",
+        intro: "Eten is meer dan je maag vullen. De juiste voeding geeft je hersenen de rust en energie om de dag stabiel door te komen.",
         lessen: [
             {
-                id: "darmen", titel: "Je tweede brein", desc: "De connectie tussen darm en hoofd.", icon: "🦠", mediaType: "bouwstoffen",
-                tekst: `<h3>De nervus vagus</h3><p>Je darmen bevatten biljoenen bacteriën die letterlijk als een tweede brein fungeren. Ze communiceren direct met je hersenen via de nervus vagus (een belangrijke hersenzenuw). Wat je eet, beïnvloedt dus direct hoe jij je mentaal voelt en hoeveel stress je ervaart.</p>`,
+                id: "darmen", titel: "Je darmen en je hoofd", desc: "Hoe je buik en brein samenwerken.", icon: "🦠", mediaType: "bouwstoffen",
+                tekst: `<h3>Een directe lijn tussen buik en brein</h3><p>In je darmen zit een uitgebreid netwerk van zenuwcellen en miljarden bacteriën. Via een belangrijke zenuwbaan (de nervus vagus) staan je darmen en je hersenen voortdurend met elkaar in contact. Wat je eet en hoe gestrest je bent, werkt twee kanten op: spanning slaat op je buik, en gevarieerd eten met genoeg vezels ondersteunt je darmgezondheid en je mentale balans.</p>`,
                 actie: "Deze week voeg ik elke dag extra groente of vezels toe voor mijn darmen."
             },
             {
-                id: "leaky", titel: "De lekkende darm", desc: "Ontstekingen en je stemming.", icon: "🔥", mediaType: "bewerkt",
-                tekst: `<h3>Stress en bewerkt eten</h3><p>Te veel suiker, sterk bewerkte fabrieksvoeding en chronische stress kunnen leiden tot een "leaky gut" (een lekkende darm). Dit veroorzaakt kleine ontstekingen in je lichaam die je niet direct voelt als pijn, maar die je stemming en energieniveau wel zwaar onderuit halen.</p>`,
+                id: "leaky", titel: "Bewerkt eten en je stemming", desc: "Waarom pure voeding beter werkt.", icon: "🔥", mediaType: "bewerkt",
+                tekst: `<h3>Onrust door snelle fabrieksvoeding</h3><p>Veel suiker en sterk bewerkte producten (zoals kant-en-klaarmaaltijden, koek en frisdrank) belasten je lichaam en kunnen lichte ontstekingsreacties aanwakkeren. Je merkt dat niet als pijn, maar het kan er wel voor zorgen dat je je sneller moe, somber of prikkelbaar voelt. Pure, onbewerkte voeding geeft je lichaam veel meer rust.</p>`,
                 actie: "Deze week kies ik bij trek voor een onbewerkte snack in plaats van fabrieksvoeding."
             },
             {
-                id: "koolhydraten", titel: "Snelle en Langzame Energie", desc: "Voorkom pieken en dalen.", icon: "🌾", mediaType: "koolhydraten",
-                tekst: `<h3>De achtbaan in je bloed</h3><p>Suikers en snelle koolhydraten (witbrood, snoep) schieten direct je bloed in. De crash die volgt voelt vaak als paniek of trek. <strong>Langzame energie</strong> (havermout, volkoren) druppelt rustig je bloed in. Je voelt je urenlang stabiel.</p>`,
+                id: "koolhydraten", titel: "Snelle en langzame energie", desc: "Voorkom pieken en dalen.", icon: "🌾", mediaType: "koolhydraten",
+                tekst: `<h3>De achtbaan in je bloedsuiker</h3><p>Suikers en snelle koolhydraten (zoals witbrood en snoep) laten je bloedsuiker snel stijgen, gevolgd door een flinke dip. Die dip zorgt vaak voor onrust, trillerigheid of nieuwe trek. <strong>Langzame energie</strong> (zoals havermout en volkorenbrood) geeft je energie geleidelijk af, waardoor je je urenlang stabieler voelt.</p>`,
                 actie: "Deze week vervang ik snelle suikers of witbrood door volkoren of havermout."
             }
         ]
     },
     slaap: {
-        titel: "Slaap & Herstel", kort: "Slaap", subtitel: "De actieve wasstraat voor je brein", icon: "🌙", bg: "#f5f3ff",
-        intro: "Slaap is geen passieve pauze. Het is het moment waarop je lichaam fysiek herstelt en je emoties verwerkt.",
+        titel: "Slaap & herstel", kort: "Slaap", subtitel: "Groot onderhoud voor je brein", icon: "🌙", bg: "#f5f3ff",
+        intro: "Slapen is geen verloren tijd. Terwijl jij slaapt, herstelt je lichaam en verwerken je hersenen alles wat je hebt meegemaakt.",
         lessen: [
             {
-                id: "actief", titel: "Slaap is keihard werken", desc: "Fysiek en emotioneel herstel.", icon: "🧠", mediaType: "slaapdruk",
-                tekst: `<h3>Het verwerken van de dag</h3><p>Tijdens het slapen repareert je lichaam cellen en weefsels. Daarnaast verwerk je in je REM-slaap (de droomfase) alle intense emoties en informatie van de dag. Zonder deze diepe slaap blijf je overdag emotioneel instabiel en vatbaarder voor triggers.</p>`,
+                id: "actief", titel: "Slapen is hard werken", desc: "Lichamelijk en emotioneel herstel.", icon: "🧠", mediaType: "slaapdruk",
+                tekst: `<h3>Het verwerken van de dag</h3><p>Tijdens je slaap herstelt je lichaam spieren en weefsels. Tegelijkertijd ruimen je hersenen afvalstoffen op en verwerken ze in je diepe slaap en droomslaap alle prikkels en emoties van de dag. Slaap je te kort of onrustig, dan merk je dat meteen: je bent sneller geprikkeld en gevoeliger voor trek.</p>`,
                 actie: "Deze week geef ik mijn nachtrust prioriteit door op tijd naar bed te gaan."
             },
             {
-                id: "jetlag", titel: "De Social Jetlag", desc: "Waarom uitslapen tegenwerkt.", icon: "⏱️", mediaType: "ritueel",
-                tekst: `<h3>Je Innerlijke Klok</h3><p>Als je in het weekend veel later naar bed gaat en later opstaat dan doordeweeks, creëer je wekelijks een "social jetlag". Je biologische klok raakt hiervan compleet ontregeld, wat resulteert in slaapproblemen en constante vermoeidheid door de week heen.</p>`,
+                id: "jetlag", titel: "De weekend-jetlag", desc: "Waarom uitslapen tegenwerkt.", icon: "⏱️", mediaType: "ritueel",
+                tekst: `<h3>Je biologische klok</h3><p>Ga je in het weekend veel later naar bed en slaap je lang uit, dan raakt je biologische klok in de war. Dat lijkt op een kleine jetlag, zonder dat je hebt gevlogen. Het gevolg is dat je op zondagavond moeilijk inslaapt en je de rest van de week vermoeider voelt. Een vast ritme helpt enorm.</p>`,
                 actie: "Deze week houd ik ook in het weekend ongeveer dezelfde bed- en opstaantijd aan."
             },
             {
-                id: "avondritueel", titel: "Rust in de avond", desc: "Melatonine en donkerte.", icon: "💡", mediaType: "avond",
-                tekst: `<h3>Licht is de schakelaar</h3><p>Je maakt het slaaphormoon <strong>melatonine</strong> alleen aan als het donker is. Fel licht (vooral van telefoons) blokkeert dit direct. Zet lampen een uur voor bedtijd zachter, plan een 'piekerkwartier' in, en zorg voor een koele kamer (15-18 graden) om de diepe slaap te bevorderen.</p>`,
+                id: "avondritueel", titel: "Rust in de avond", desc: "Donkerte en het slaaphormoon.", icon: "💡", mediaType: "avond",
+                tekst: `<h3>Licht is de schakelaar</h3><p>Je lichaam maakt het slaaphormoon <strong>melatonine</strong> pas goed aan als het donker wordt. Fel licht van telefoons, tablets en felle lampen remt dat proces af. Dim een uur voor het slapengaan het licht, leg je scherm weg en zorg voor een koele slaapkamer (16 tot 18 graden) zodat je lichaam makkelijk in slaap valt.</p>`,
                 actie: "Deze week leg ik mijn telefoon een uur voor het slapengaan weg."
             }
         ]
     },
     structuur: {
-        titel: "Stress & Gewoontes", kort: "Structuur", subtitel: "Kalmeer je overlevingsstand", icon: "🗓️", bg: "#eff6ff",
-        intro: "Door structuur aan te brengen en je stress-reacties te begrijpen, voorkom je dat je op de automatische piloot terugvalt in oud gedrag.",
+        titel: "Stress & gewoontes", kort: "Structuur", subtitel: "Rust in je hoofd en je dag", icon: "🗓️", bg: "#eff6ff",
+        intro: "Met een beetje structuur en inzicht in hoe je op spanning reageert, voorkom je dat je op de automatische piloot terugvalt in oud gedrag.",
         lessen: [
             {
-                id: "stress", titel: "Fight, Flight, Freeze, Fawn", desc: "Hoe je zenuwstelsel reageert.", icon: "⚡", mediaType: "omgeving",
-                tekst: `<h3>Meer dan vechten of vluchten</h3><p>Als je stress ervaart of getriggerd wordt, schakelt je brein onbewust over naar de overlevingsstand. Dit is niet alleen 'Fight' (vechten) of 'Flight' (vluchten). Soms reageer je met 'Freeze' (verstijven, niks meer kunnen) of 'Fawn' (extreem meebuigen, pleasen en conflicten vermijden ten koste van jezelf).</p>`,
+                id: "stress", titel: "Hoe jij reageert op spanning", desc: "Vechten, vluchten, bevriezen of aanpassen.", icon: "⚡", mediaType: "omgeving",
+                tekst: `<h3>Je brein op de automatische piloot</h3><p>Bij flinke spanning schakelt je zenuwstelsel razendsnel over op zelfbescherming. Sommige mensen worden boos of gaan in de aanval (vechten), anderen trekken zich terug of zoeken verdoving (vluchten). Je kunt ook dichtklappen en niets meer uit je handen krijgen (bevriezen), of jezelf juist wegcijferen om de sfeer goed te houden (aanpassen). Herkennen wat jij doet is de eerste stap om bij te sturen.</p>`,
                 actie: "Deze week sta ik bij stress even stil om te herkennen hoe ik reageer."
             },
             {
-                id: "terugval", titel: "Glijmoment vs Terugval", desc: "Alles-of-niets denken.", icon: "📉", mediaType: "klein",
-                tekst: `<h3>Een misstap is niet het einde</h3><p>Een kortdurend 'glijmoment' (een kleine misstap) is normaal bij gedragsverandering. Pas als je denkt: "Nu is toch alles al verpest, ik kan net zo goed doorgaan" (alles-of-niets denken), wordt het een volledige terugval. Herken dit vroege signaal en pak je goede routine de volgende minuut gewoon weer op.</p>`,
-                actie: "Deze week laat ik alles-of-niets denken los en focus ik op de eerstvolgende kleine stap."
+                id: "terugval", titel: "Uitglijder of terugval?", desc: "Pas op voor alles-of-niets-denken.", icon: "📉", mediaType: "klein",
+                tekst: `<h3>Een misstap is niet het einde</h3><p>Een korte uitglijder hoort bij het veranderen van gedrag. Het wordt pas een echte terugval als je daarna denkt: "Nu is het toch al verpest, ik kan net zo goed doorgaan." Dat heet alles-of-niets-denken. Zie een misstap als een leermoment en pak daarna direct je gezonde draad weer op.</p>`,
+                actie: "Deze week laat ik alles-of-niets-denken los en focus ik op de eerstvolgende kleine stap."
             },
             {
-                id: "koppelen", titel: "Gewoontes koppelen", desc: "De bestaande routine gebruiken.", icon: "🔗", mediaType: "koppelen",
-                tekst: `<h3>Plak het vast</h3><p>Wilskracht is een batterij die leeg kan raken. Koppel nieuwe acties daarom altijd direct aan een bestaande gewoonte. Bijv: 'Direct nadat ik mijn tanden poets, doe ik de 4-7-8 ademhalingsoefening'. Zo kost het je geen mentale energie meer.</p>`,
+                id: "koppelen", titel: "Gewoontes koppelen", desc: "Gebruik een bestaande routine.", icon: "🔗", mediaType: "koppelen",
+                tekst: `<h3>Plak het vast aan iets bekends</h3><p>Wilskracht raakt op na een lange dag. Koppel een nieuwe gewoonte daarom aan iets wat je toch al elke dag doet. Bijvoorbeeld: direct na het tandenpoetsen drie keer rustig ademhalen, of na het opstaan meteen een glas water drinken. Zo wordt het vanzelf een automatisme.</p>`,
                 actie: "Deze week koppel ik één nieuwe gezonde gewoonte direct aan een bestaande routine."
             }
         ]
     },
     beweging: {
-        titel: "Lichaamsbeweging", kort: "Beweging", subtitel: "Stress uit je lijf halen", icon: "🏃", bg: "#f0fdf4",
-        intro: "Bewegen is de snelste manier om opgebouwde spanning kwijt te raken, en het hoeft absoluut geen topsport te zijn.",
+        titel: "Lichaamsbeweging", kort: "Beweging", subtitel: "Spanning uit je lijf lopen", icon: "🏃", bg: "#f0fdf4",
+        intro: "Bewegen is een van de beste manieren om opgebouwde spanning kwijt te raken — en het hoeft echt niet zwaar te zijn.",
         lessen: [
             {
-                id: "mythe", titel: "De 10.000 stappen mythe", desc: "Kleine stapjes maken het verschil.", icon: "🚶", mediaType: "wandelen",
-                tekst: `<h3>Je hoeft geen marathon te lopen</h3><p>Het idee dat je dagelijks 10.000 stappen móét zetten, is ontstaan als een marketingstunt. Wetenschappelijk is bewezen dat je al bij 2.600 tot 2.800 stappen per dag significante gezondheidsvoordelen en minder stress ervaart. Laat de perfectie los.</p>`,
+                id: "mythe", titel: "De mythe van 10.000 stappen", desc: "Kleine stapjes tellen al mee.", icon: "🚶", mediaType: "wandelen",
+                tekst: `<h3>Je hoeft geen marathon te lopen</h3><p>Het idee dat je elke dag 10.000 stappen móét zetten, begon ooit als een Japanse reclameslogan voor een stappenteller. Onderzoek laat zien dat de grootste gezondheidswinst al begint rond de 2.600 tot 4.000 stappen per dag. Elke extra wandeling helpt dus al om je hoofd leeg te maken en je beter te voelen.</p>`,
                 actie: "Deze week ga ik erop letten dagelijks meer stappen te zetten."
             },
             {
                 id: "zitten", titel: "Doorbreek het zitten", desc: "De 2-minutenregel.", icon: "⏱️", mediaType: "klein",
-                tekst: `<h3>Korte pauzes, groot effect</h3><p>Je hoeft je niet direct in het zweet te werken. Onderbreek langdurig zitten simpelweg elke 30 tot 60 minuten. Een extreem korte beweging van 1 tot 2 minuten verlaagt direct je spanning en houdt je bloedsuiker stabiel.</p>`,
+                tekst: `<h3>Korte pauzes, groot verschil</h3><p>Lang achter elkaar zitten maakt je lichaam stijf en loom. Onderbreek het zitten daarom elk uur met 1 of 2 minuten beweging: even opstaan, naar de keuken lopen of je schouders losdraaien. Dat houdt je bloedsuiker stabieler en haalt spanning uit je lijf.</p>`,
                 actie: "Deze week onderbreek ik langdurig zitten met korte beweegpauzes."
             },
             {
-                id: "buiten", titel: "De kracht van de natuur", desc: "Bosbaden en daglicht.", icon: "☀️", mediaType: "buiten",
-                tekst: `<h3>Shinrin-yoku</h3><p>Buiten zijn in de natuur, ook wel 'bosbaden' genoemd, prikkelt je parasympathische zenuwstelsel (je rust-stand). Dit verlaagt onmiddellijk de ontstekingswaarden en stresshormonen in je lichaam, en helpt je om uit je hoofd te komen.</p>`,
+                id: "buiten", titel: "De kracht van buiten zijn", desc: "Natuur en daglicht.", icon: "☀️", mediaType: "buiten",
+                tekst: `<h3>Even naar buiten</h3><p>Wandelen in een park, bos of gewoon buiten in het daglicht helpt je zenuwstelsel om te schakelen van inspanning naar rust. Het verlaagt je stresshormonen en haalt je even weg uit piekergedachten of prikkels binnenshuis.</p>`,
                 actie: "Deze week maak ik bewust een korte wandeling in de buitenlucht."
             }
         ]
