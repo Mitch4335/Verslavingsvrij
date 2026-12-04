@@ -577,7 +577,7 @@ export function renderDashboard() {
         appContent.innerHTML = `
             <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 65vh; text-align: center; padding: 24px; font-family: 'Nunito', sans-serif;">
                 <div style="font-size: 64px; margin-bottom: 24px;">🧭</div>
-                <h2 style="font-size: 24px; font-weight: 800; color: #1e293b; margin-bottom: 12px;">Welkom bij Verslavingsvrij!</h2>
+                <h2 style="font-size: 24px; font-weight: 800; color: #1e293b; margin-bottom: 12px;">Welkom bij Gebruik onder controle!</h2>
                 <p style="font-size: 16px; color: #475569; max-width: 400px; line-height: 1.6; margin-bottom: 0;">
                     Goed dat je aan de slag wilt gaan om je middelengebruik/gokken aan te pakken!<br><br>
                     <strong>Kies een traject in het menu rechtsboven om te starten.</strong>
