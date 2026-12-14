@@ -20,6 +20,7 @@ import { renderWatIsVerslavingModule } from './components/modules/watisverslavin
 import { renderLotgenotenModule } from './components/modules/lotgenoten/lotgenoten.js';
 import { renderHulpModule } from './components/modules/hulp/hulp.js';
 import { renderVooruitkijkenModule } from './components/modules/vooruitkijken/vooruitkijken.js';
+import { getRouteProgressHTML } from './components/route-progress/route-progress.js';
 
 import { renderGereedschapskist } from './components/gereedschapskist/gereedschapskist.js';
 
@@ -170,7 +171,7 @@ function initAddictionSwitcher() {
 }
 
 // --- DASHBOARD TEMPLATE ---
-function getDashboardTemplate() {
+function getDashboardTemplate(actiefTraject) {
     return `
         <style>
             .route-container { 
@@ -332,6 +333,7 @@ function getDashboardTemplate() {
         </style>
 
         <div class="route-container">
+            ${getRouteProgressHTML(actiefTraject)}
 
             <!-- SECTIE 1 (Standaard open) -->
             <div class="route-section"><span>Voorbereiding & Informatie</span></div>
@@ -588,7 +590,7 @@ export function renderDashboard() {
         return; 
     }
 
-    appContent.innerHTML = getDashboardTemplate();
+    appContent.innerHTML = getDashboardTemplate(actiefTraject);
     updateBottomNav('btn-home');
 
     // Data ophalen uit localStorage
