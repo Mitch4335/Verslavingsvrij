@@ -170,29 +170,29 @@ function getRegAmount(reg, traject, goalData = null) {
 }
 
 // Helper: Berekent de dagelijkse limiet op basis van Doelen Stellen
+// Helper: Berekent de dagelijkse limiet op basis van Doelen Stellen
 function getMaxAllowedPerDag(goalData, traject) {
     if (!goalData) return Infinity;
     if (goalData.type === 'stoppen') return 0;
-    
+
     if (goalData.type === 'minderen' && goalData.minderingItems && goalData.minderingItems.length > 0) {
+        const isOf = goalData.minderingItems.length > 1 && goalData.minderingCombinatie === 'of';
+
         if (traject === 'alcohol') {
-            let maxStGlazen = 0;
-            goalData.minderingItems.forEach(item => {
+            const values = goalData.minderingItems.map(item => {
                 const liters = parseFloat(String(item.maat || 0).replace(',', '.'));
                 const perc = parseFloat(String(item.percentage || 0).replace(',', '.'));
                 const stGl = (liters * (perc / 100)) / 0.01;
-                maxStGlazen += stGl * (parseFloat(String(item.aantalPerDag || 0).replace(',', '.')));
+                return stGl * (parseFloat(String(item.aantalPerDag || 0).replace(',', '.')));
             });
-            return maxStGlazen;
+            return isOf ? Math.max(...values) : values.reduce((a, b) => a + b, 0);
         } else if (traject === 'cannabis') {
             const targetUnit = getCannabisTargetUnit(goalData);
-            let sum = 0;
-            goalData.minderingItems.forEach(item => {
-                sum += convertCannabisAmount(item.aantalPerDag, item.verpakking, targetUnit);
-            });
-            return sum;
+            const values = goalData.minderingItems.map(item => convertCannabisAmount(item.aantalPerDag, item.verpakking, targetUnit));
+            return isOf ? Math.max(...values) : values.reduce((a, b) => a + b, 0);
         } else {
-            return Math.max(...goalData.minderingItems.map(i => parseFloat(String(i.aantalPerDag || Infinity).replace(',', '.'))));
+            const values = goalData.minderingItems.map(i => parseFloat(String(i.aantalPerDag || 0).replace(',', '.')));
+            return isOf ? Math.max(...values) : values.reduce((a, b) => a + b, 0);
         }
     }
     return Infinity;
@@ -201,25 +201,25 @@ function getMaxAllowedPerDag(goalData, traject) {
 // Helper: Berekent de wekelijkse limiet
 function getMaxAllowedPerWeek(goalData, traject) {
     if (!goalData || goalData.type === 'stoppen') return 0;
+
     if (goalData.type === 'minderen' && goalData.minderingItems && goalData.minderingItems.length > 0) {
+        const isOf = goalData.minderingItems.length > 1 && goalData.minderingCombinatie === 'of';
+
         if (traject === 'alcohol') {
-            let maxStGlazen = 0;
-            goalData.minderingItems.forEach(item => {
+            const values = goalData.minderingItems.map(item => {
                 const liters = parseFloat(String(item.maat || 0).replace(',', '.'));
                 const perc = parseFloat(String(item.percentage || 0).replace(',', '.'));
                 const stGl = (liters * (perc / 100)) / 0.01;
-                maxStGlazen += stGl * (parseFloat(String(item.aantalPerWeek || 0).replace(',', '.')));
+                return stGl * (parseFloat(String(item.aantalPerWeek || 0).replace(',', '.')));
             });
-            return maxStGlazen;
+            return isOf ? Math.max(...values) : values.reduce((a, b) => a + b, 0);
         } else if (traject === 'cannabis') {
             const targetUnit = getCannabisTargetUnit(goalData);
-            let sum = 0;
-            goalData.minderingItems.forEach(item => {
-                sum += convertCannabisAmount(item.aantalPerWeek, item.verpakking, targetUnit);
-            });
-            return sum;
+            const values = goalData.minderingItems.map(item => convertCannabisAmount(item.aantalPerWeek, item.verpakking, targetUnit));
+            return isOf ? Math.max(...values) : values.reduce((a, b) => a + b, 0);
         } else {
-            return Math.max(...goalData.minderingItems.map(i => parseFloat(String(i.aantalPerWeek || Infinity).replace(',', '.'))));
+            const values = goalData.minderingItems.map(i => parseFloat(String(i.aantalPerWeek || 0).replace(',', '.')));
+            return isOf ? Math.max(...values) : values.reduce((a, b) => a + b, 0);
         }
     }
     return Infinity;
@@ -296,27 +296,61 @@ export function renderPersoonlijkModule() {
                     if (parsedGoalData.type === 'stoppen') {
                         doelTekst = `Volledig stoppen met ${config.naam.toLowerCase()}`;
                     } else if (parsedGoalData.type === 'minderen') {
-                        let itemsSummary = (parsedGoalData.minderingItems || []).map(item => {
-                            let name = item.drank ? item.drank.charAt(0).toUpperCase() + item.drank.slice(1) : 'Middel';
-                            let maxDag = item.aantalPerDag || '?';
-                            let maxWeek = item.aantalPerWeek || '?';
-                            
-                            if (traject === 'alcohol') {
-                                const liters = parseFloat(String(item.maat || 0).replace(',', '.'));
-                                const perc = parseFloat(String(item.percentage || 0).replace(',', '.'));
-                                const stGlPerItem = (liters * (perc / 100)) / 0.01;
-                                
-                                const stGlDag = (stGlPerItem * parseFloat(String(maxDag).replace(',', '.'))).toFixed(1).replace('.0', '');
-                                const stGlWeek = (stGlPerItem * parseFloat(String(maxWeek).replace(',', '.'))).toFixed(1).replace('.0', '');
-                                
-                                return `${name} (max. ${maxDag}/dag = ca. ${stGlDag} standaardglazen, max. ${maxWeek}/week = ca. ${stGlWeek} standaardglazen)`;
-                            } else {
-                                return `${name} (max. ${maxDag}/dag, ${maxWeek}/week)`;
-                            }
-                        }).join('<br>');
-                        
-                        doelTekst = `<strong>Minderen met ${config.naam.toLowerCase()}:</strong><br><span style="font-size: 15px; font-weight: normal; line-height: 1.6; display: block; margin-top: 4px;">${itemsSummary}</span>`;
-                    }
+    const items = parsedGoalData.minderingItems || [];
+    const combinatie = parsedGoalData.minderingCombinatie === 'en' ? 'EN' : 'OF';
+
+    const itemsHTML = items.map((item, idx) => {
+        const name = item.drank ? item.drank.charAt(0).toUpperCase() + item.drank.slice(1) : 'Middel';
+        const maxDag = item.aantalPerDag || '?';
+        const maxWeek = item.aantalPerWeek || '?';
+
+        let dagSub = '';
+        let weekSub = '';
+
+        if (traject === 'alcohol') {
+            const liters = parseFloat(String(item.maat || 0).replace(',', '.'));
+            const perc = parseFloat(String(item.percentage || 0).replace(',', '.'));
+            const stGlPerItem = (liters * (perc / 100)) / 0.01;
+            const stGlDag = (stGlPerItem * parseFloat(String(maxDag).replace(',', '.'))).toFixed(1).replace('.0', '');
+            const stGlWeek = (stGlPerItem * parseFloat(String(maxWeek).replace(',', '.'))).toFixed(1).replace('.0', '');
+
+            dagSub = `<span style="display: block; font-size: 12px; color: #64748b; font-weight: 500;">ca. ${stGlDag} standaardglazen</span>`;
+            weekSub = `<span style="display: block; font-size: 12px; color: #64748b; font-weight: 500;">ca. ${stGlWeek} standaardglazen</span>`;
+        }
+
+        const divider = idx > 0
+            ? `<div style="display: flex; align-items: center; gap: 8px; margin: 8px 0;">
+                    <div style="flex: 1; height: 1px; background: #bfdbfe;"></div>
+                    <span style="font-size: 11px; font-weight: 800; color: #1d4ed8; background: #dbeafe; padding: 2px 10px; border-radius: 999px; letter-spacing: 0.5px;">${combinatie}</span>
+                    <div style="flex: 1; height: 1px; background: #bfdbfe;"></div>
+               </div>`
+            : '';
+
+        return `
+            ${divider}
+            <div style="background: #ffffff; border: 1px solid #dbeafe; border-radius: 10px; padding: 10px 12px;">
+                <div style="font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">${name}</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div style="background: #f8fafc; border-radius: 8px; padding: 8px 10px;">
+                        <span style="display: block; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Per dag</span>
+                        <span style="display: block; font-size: 14px; font-weight: 700; color: #0f172a;">Maximaal ${maxDag}</span>
+                        ${dagSub}
+                    </div>
+                    <div style="background: #f8fafc; border-radius: 8px; padding: 8px 10px;">
+                        <span style="display: block; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Per week</span>
+                        <span style="display: block; font-size: 14px; font-weight: 700; color: #0f172a;">Maximaal ${maxWeek}</span>
+                        ${weekSub}
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    doelTekst = `
+        <strong style="display: block; margin-bottom: 8px;">Minderen met ${config.naam.toLowerCase()}</strong>
+        <div style="display: flex; flex-direction: column;">${itemsHTML}</div>
+    `;
+}
                 } catch (e) {
                     doelTekst = savedGoalStr.replace(/"/g, '');
                 }
@@ -719,7 +753,7 @@ function tekenGrafiek(registraties, canvasId, goalData, traject, weekOffset = 0)
                     callbacks: {
                         label: function(context) {
                             if(context.parsed.y === 0) return null;
-                            let unit = traject === 'alcohol' ? ' st.glazen' : ' ' + getTrajectUnitLabel(traject, goalData);
+                            let unit = traject === 'alcohol' ? ' standaardglazen' : ' ' + getTrajectUnitLabel(traject, goalData);
                             return context.dataset.label + ': ' + context.parsed.y + unit;
                         }
                     }

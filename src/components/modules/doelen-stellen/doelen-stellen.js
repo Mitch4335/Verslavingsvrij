@@ -5,12 +5,104 @@ let baselineDaysVal = '';
 let baselineAmountVal = '';
 let selectedGoalType = null;
 let minderingItems = [];
+let minderingCombinatie = 'of'; // 'of' of 'en'
 let selectedDrinkDays = ['vrijdag', 'zaterdag'];
 let activeAccordionIndex = 0;
 
 let startDateVal = new Date().toISOString().split('T')[0];
 let endDateVal = '';
 let reminderEnabled = false;
+
+function navigateToProfile() {
+    if (typeof window.openProfielTab === 'function') {
+        window.openProfielTab();
+        return;
+    }
+
+    let profielNavBtn = document.querySelector(
+        '#nav-profiel, [data-tab="profiel"], [data-page="profiel"], [data-view="profiel"]'
+    );
+
+    if (!profielNavBtn) {
+        const candidates = document.querySelectorAll('nav button, nav a, nav div, .bottom-nav *, .nav-item');
+        for (const el of candidates) {
+            if (el.textContent && el.textContent.trim().toLowerCase() === 'profiel') {
+                profielNavBtn = el.closest('button, a, .nav-item') || el;
+                break;
+            }
+        }
+    }
+
+    if (profielNavBtn) {
+        profielNavBtn.click();
+    }
+}
+
+export function checkGoalReminder() {
+    const actiefTraject = localStorage.getItem('actieveVerslaving') || 'alcohol';
+    const storageKey = `arminius_user_goal_${actiefTraject}`;
+    const savedGoalStr = localStorage.getItem(storageKey);
+    if (!savedGoalStr) return;
+
+    let goal;
+    try {
+        goal = JSON.parse(savedGoalStr);
+    } catch (e) {
+        return;
+    }
+
+    if (!goal.reminderEnabled || !goal.createdAt) return;
+
+    const referenceDate = new Date(goal.lastRemindedAt || goal.createdAt);
+    const now = new Date();
+    const daysPassed = (now - referenceDate) / (1000 * 60 * 60 * 24);
+
+    if (daysPassed < 30) return;
+
+    if (document.getElementById('goal-reminder-modal')) return;
+
+    const modal = document.createElement('div');
+    modal.id = 'goal-reminder-modal';
+    modal.style.cssText = `
+        position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+        display: flex; align-items: center; justify-content: center;
+        padding: 20px; z-index: 9999; font-family: 'Nunito', sans-serif;
+    `;
+
+    modal.innerHTML = `
+        <div style="background: #ffffff; border-radius: 16px; max-width: 380px; width: 100%; padding: 24px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
+            <div style="font-size: 40px; margin-bottom: 12px;">🎯</div>
+            <h3 style="margin: 0 0 8px 0; font-size: 20px; color: #1e293b;">Tijd voor een korte check-in</h3>
+            <p style="margin: 0 0 20px 0; font-size: 15px; color: #475569; line-height: 1.55;">
+                Het is een maand geleden dat je jouw doel hebt ingesteld. Hoe gaat het ervoor? Bekijk je voortgang in je profiel of stel je doel bij als dat nodig is.
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button type="button" id="btn-reminder-profile" style="background: #2563eb; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 15px; cursor: pointer;">
+                    👤 Bekijk mijn profiel
+                </button>
+                <button type="button" id="btn-reminder-close" style="background: #f1f5f9; color: #334155; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer;">
+                    Sluiten
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    const markAsReminded = () => {
+        goal.lastRemindedAt = new Date().toISOString();
+        localStorage.setItem(storageKey, JSON.stringify(goal));
+        modal.remove();
+    };
+
+    document.getElementById('btn-reminder-close').addEventListener('click', markAsReminded);
+    document.getElementById('btn-reminder-profile').addEventListener('click', () => {
+        markAsReminded();
+        navigateToProfile();
+    });
+}
+
+window.checkGoalReminder = checkGoalReminder;
 
 function loadCSS() {
     const cssUrl = new URL('./doelen-stellen.css', import.meta.url).href;
@@ -65,6 +157,7 @@ export function renderDoelenModule(onComplete) {
             startDateVal = saved.startDate || new Date().toISOString().split('T')[0];
             endDateVal = saved.endDate || '';
             minderingItems = saved.minderingItems || [];
+            minderingCombinatie = saved.minderingCombinatie || 'of';
             selectedDrinkDays = saved.drinkDays || ['vrijdag', 'zaterdag'];
             reminderEnabled = saved.reminderEnabled || false;
         } catch(e) {
@@ -75,6 +168,7 @@ export function renderDoelenModule(onComplete) {
         baselineAmountVal = '';
         selectedGoalType = null;
         minderingItems = [];
+        minderingCombinatie = 'of';
         selectedDrinkDays = ['vrijdag', 'zaterdag'];
         activeAccordionIndex = 0;
         startDateVal = new Date().toISOString().split('T')[0];
@@ -95,7 +189,6 @@ export function renderDoelenModule(onComplete) {
                 .stagger-3 { animation: slideUpFade 0.4s ease forwards; opacity: 0; animation-delay: 0.3s; }
                 .stagger-4 { animation: slideUpFade 0.4s ease forwards; opacity: 0; animation-delay: 0.4s; }
 
-                /* Voorkomt horizontaal scrollen in de hele module */
                 .module-container, .module-container * {
                     box-sizing: border-box;
                 }
@@ -106,16 +199,13 @@ export function renderDoelenModule(onComplete) {
 
                 .info-block { background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #3b82f6; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); max-width: 100%; overflow-x: hidden; }
                 
-                /* Verbeterde Formulier Inputs */
                 .form-input { width: 100%; max-width: 100%; min-width: 0; padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; color: #1e293b; background-color: #f8fafc; transition: all 0.2s ease; box-sizing: border-box; }
                 .form-input:focus { outline: none; border-color: #3b82f6; background-color: #ffffff; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
                 
-                /* Accordeon & dagknoppen mobielvriendelijk maken */
                 .accordion-header { flex-wrap: wrap; gap: 8px; }
                 .accordion-item, .accordion-content, .accordion-content div { max-width: 100%; min-width: 0; }
                 .day-chip { padding: 10px 4px !important; min-width: 0 !important; font-size: 14px; }
 
-                /* Interactieve Goal Cards met Nudging (Stoppen = Groen, Minderen = Oranje/Geel) */
                 .goal-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
                 .goal-card { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 12px; padding: 20px; text-align: left; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
                 .goal-card:hover { border-color: #cbd5e1; transform: translateY(-2px); }
@@ -126,9 +216,28 @@ export function renderDoelenModule(onComplete) {
                 .goal-icon { font-size: 32px; margin-bottom: 12px; }
                 .goal-card h4 { margin: 0 0 8px 0; font-size: 16px; color: #1e293b; }
                 .goal-card p { margin: 0; font-size: 15px; color: #475569; line-height: 1.5; }
+
+                .comb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+                .comb-choice-btn {
+                    padding: 10px 12px;
+                    border-radius: 8px;
+                    border: 1px solid #cbd5e1;
+                    background: #ffffff;
+                    color: #334155;
+                    text-align: left;
+                    cursor: pointer;
+                    transition: all 0.2s;
+                    font-family: inherit;
+                }
+                .comb-choice-btn.selected {
+                    border: 2px solid #2563eb;
+                    background: #eff6ff;
+                    color: #1e40af;
+                }
                 
                 @media (max-width: 600px) {
                     .goal-options-grid { grid-template-columns: 1fr; }
+                    .comb-grid { grid-template-columns: 1fr; }
                     .module-container { padding: 12px !important; }
                     .wizard-step > div { padding: 0 !important; }
                     .info-block { padding: 16px !important; }
@@ -139,36 +248,30 @@ export function renderDoelenModule(onComplete) {
                 }
             </style>
 
-            <!-- STAP 0: ZACHTE INTRODUCTIE -->
+            <!-- STAP 0: ZACHTE INTRODUCTIE (2 blokken) -->
             <section class="wizard-step active" id="step-intro">
                 <div style="max-width: 700px; margin: 0 auto; padding: 20px; font-family: inherit;">
-                    <div style="margin-bottom: 32px;">
+                    <div style="margin-bottom: 24px;">
                         <span style="font-size: 14px; font-weight: 600; color: #2563eb; text-transform: uppercase; letter-spacing: 0.5px;">Module Introductie</span>
                         <h2 style="font-size: 24px; color: #1e293b; margin-top: 4px;">Doelen stellen</h2>
                     </div>
 
-                    <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 32px;">
-                        <div class="stagger-1 info-block" style="border-left-color: #3b82f6;">
-                            <span style="font-size: 24px; display: block; margin-bottom: 8px;">🎯</span>
-                            <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
-                                <strong>Stilstaan bij wat reëel is.</strong> Een goed doel gaat niet over jezelf direct enorme beperkingen opleggen. Het gaat erom dat je kiest voor een stap waar je zelf achter staat en die haalbaar is.
-                            </p>
-                        </div>
-                        <div class="stagger-2 info-block" style="border-left-color: #f59e0b;">
+                    <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 28px;">
+                        <div class="stagger-1 info-block" style="border-left-color: #3b82f6; margin-bottom: 0;">
                             <span style="font-size: 24px; display: block; margin-bottom: 8px;">⚖️</span>
                             <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
-                                <strong>De Nulmeting.</strong> Om je succes te kunnen meten, maken we eerst de balans op. Hoe ziet jouw gebruik er nu uit in een gemiddelde week?
+                                <strong>Eerst de nulmeting.</strong> We kijken rustig hoe je gebruik er nu uitziet in een gemiddelde week. Zo kun je straks echt je voortgang zien.
                             </p>
                         </div>
-                        <div class="stagger-3 info-block" style="border-left-color: #10b981;">
-                            <span style="font-size: 24px; display: block; margin-bottom: 8px;">🗺️</span>
+                        <div class="stagger-2 info-block" style="border-left-color: #10b981; margin-bottom: 0;">
+                            <span style="font-size: 24px; display: block; margin-bottom: 8px;">🎯</span>
                             <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
-                                <strong>Jouw nieuwe koers.</strong> Vervolgens bepalen we rustig je nieuwe koers en leggen we je doelen vast.
+                                <strong>Jouw haalbare koers.</strong> Daarna kies je een doel waar je zelf achter staat — stoppen of minderen — en leggen we jouw plan vast.
                             </p>
                         </div>
                     </div>
 
-                    <div class="stagger-4" style="display: flex; justify-content: flex-end;">
+                    <div class="stagger-3" style="display: flex; justify-content: flex-end;">
                         <button type="button" class="btn-primary next-step" id="btn-intro-next" data-next="step-baseline" style="background-color: #2563eb; color: white; border: none; padding: 12px 28px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 15px;">Start de meting &rarr;</button>
                     </div>
                 </div>
@@ -189,7 +292,7 @@ export function renderDoelenModule(onComplete) {
                         </div>
                         
                         <p style="font-size: 15px; color: #475569; margin-bottom: 24px; line-height: 1.6;">
-                            Om je succes te kunnen meten, moeten we je huidige uitgangspositie vastleggen. Wees hierin eerlijk naar jezelf. Hoe ziet het gebruik er de afgelopen tijd uit?
+                            Om je succes te kunnen meten, moeten we de huidige situatie bepalen. Wees hierin eerlijk naar jezelf. Hoe ziet het gebruik er de afgelopen tijd uit?
                         </p>
 
                         <div class="form-group" style="margin-bottom: 20px;">
@@ -295,17 +398,22 @@ export function renderDoelenModule(onComplete) {
                 </div>
             </section>
 
-            <!-- STAP 5: AFRONDING & SUCCES (Nieuwe Afsluitende Pagina) -->
+            <!-- STAP 5: AFRONDING & SUCCES -->
             <section class="wizard-step" id="step-4">
                 <div style="max-width: 600px; margin: 40px auto; padding: 32px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
                     <div style="font-size: 64px; margin-bottom: 16px; display: inline-block;">🎯</div>
                     <h2 style="font-size: 24px; color: #1e293b; margin-bottom: 12px;">Doel ingesteld!</h2>
-                    <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 32px;">
-                        Mooi dat je dit heldere doel hebt geformuleerd voor ${term.middel}. Je hebt nu een concrete uitgangspositie én een helder plan. Veel succes!
+                    <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 28px;">
+                        Mooi dat je dit heldere doel hebt geformuleerd voor ${term.middel}. Je plan en nulmeting zijn opgeslagen in je profiel, zodat je ze altijd kunt terugzien. Veel succes!
                     </p>
-                    <button type="button" id="btn-back-dashboard" style="background-color: #2563eb; color: white; border: none; padding: 12px 28px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 15px; transition: background 0.2s;">
-                        Naar volgende module &rarr;
-                    </button>
+                    <div style="display: flex; flex-direction: column; gap: 12px; max-width: 300px; margin: 0 auto;">
+                        <button type="button" id="btn-go-profile-doelen" style="background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 15px;">
+                            👤 Bekijk doel in mijn profiel
+                        </button>
+                        <button type="button" id="btn-back-dashboard" style="background-color: #2563eb; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 15px; transition: background 0.2s;">
+                            Naar volgende module &rarr;
+                        </button>
+                    </div>
                 </div>
             </section>
         </div>
@@ -335,7 +443,7 @@ function getDefaultItemForMiddel(middel) {
     const key = middel.toLowerCase();
     if (key === 'alcohol') return { drank: 'bier', ...getDefaultValuesForDrink('bier') };
     if (key === 'cannabis') return { drank: 'Wiet', verpakking: 'Joints', aantalPerDag: '', dagenPerWeek: '', aantalPerWeek: '' };
-    if (key.includes('coca')) return { drank: 'Snuifcocaïne', verpakking: 'gram', aantalPerDag: '', dagenPerWeek: '', aantalPerWeek: '' };
+    if (key.includes('coca')) return { drank: 'Cocaïne', verpakking: 'gram', aantalPerDag: '', dagenPerWeek: '', aantalPerWeek: '' };
     if (key === 'gokken') return { drank: 'Online casino', verpakking: 'euro', aantalPerDag: '', dagenPerWeek: '', aantalPerWeek: '' };
     return { drank: '', verpakking: '', aantalPerDag: '', dagenPerWeek: '', aantalPerWeek: '' };
 }
@@ -359,6 +467,14 @@ function setupGoalListeners(onComplete, term) {
     let savedGoalData = null;
 
     container.onclick = (e) => {
+        const combBtn = e.target.closest('.comb-choice-btn');
+        if (combBtn) {
+            minderingCombinatie = combBtn.getAttribute('data-comb') || 'of';
+            renderCombinatieKeuze();
+            updateAlcoholSummary(term);
+            return;
+        }
+
         const removeBtn = e.target.closest('.btn-remove-mindering');
         if (removeBtn) {
             e.stopPropagation();
@@ -459,6 +575,15 @@ function setupGoalListeners(onComplete, term) {
             return;
         }
 
+        const goProfileBtn = e.target.closest('#btn-go-profile-doelen');
+        if (goProfileBtn) {
+            if (typeof onComplete === 'function') {
+                onComplete(savedGoalData);
+            }
+            navigateToProfile();
+            return;
+        }
+
         const backDashBtn = e.target.closest('#btn-back-dashboard');
         if (backDashBtn) {
             if (typeof onComplete === 'function') {
@@ -515,6 +640,56 @@ function showGoalStep(stepId) {
     }
 }
 
+function renderCombinatieKeuze() {
+    const wrapper = document.getElementById('mindering-combinatie-wrapper');
+    if (!wrapper) return;
+
+    if (minderingItems.length <= 1) {
+        wrapper.style.display = 'none';
+        return;
+    }
+
+    wrapper.style.display = 'block';
+    wrapper.innerHTML = `
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-top: 14px;">
+            <span style="display: block; font-size: 14px; font-weight: 700; color: #1e293b;">Hoe gelden deze grenzen samen?</span>
+            <div class="comb-grid">
+                <button type="button" class="comb-choice-btn ${minderingCombinatie === 'of' ? 'selected' : ''}" data-comb="of">
+                    <div style="font-weight: 700; font-size: 14px;">OF (keuze per keer)</div>
+                    <div style="font-size: 12.5px; color: #64748b; margin-top: 2px;">Maximum geldt per middel afzonderlijk</div>
+                </button>
+                <button type="button" class="comb-choice-btn ${minderingCombinatie === 'en' ? 'selected' : ''}" data-comb="en">
+                    <div style="font-weight: 700; font-size: 14px;">EN (bij elkaar opgeteld)</div>
+                    <div style="font-size: 12.5px; color: #64748b; margin-top: 2px;">Beide middelen mogen gecombineerd worden</div>
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+function updateAlcoholSummary(term) {
+    if (term.middel !== 'alcohol') return;
+    const summaryBox = document.getElementById('total-standard-glasses-summary');
+    if (!summaryBox) return;
+
+    const perItemTotals = minderingItems.map(item => {
+        const liters = parseFloat(item.maat) || 0;
+        const perc = parseFloat(item.percentage) || 0;
+        const standardGlassesPerUnit = liters > 0 && perc > 0 ? (liters * (perc / 100)) / 0.01 : 0;
+        const weekly = standardGlassesPerUnit * (parseFloat(item.aantalPerWeek) || 0);
+        const label = item.drank ? (item.drank.charAt(0).toUpperCase() + item.drank.slice(1)) : 'Drank';
+        return { label, weekly };
+    });
+
+    if (minderingItems.length > 1 && minderingCombinatie === 'of') {
+        const parts = perItemTotals.map(p => `${p.label}: ca. ${p.weekly.toFixed(1)} standaardglazen`);
+        summaryBox.innerHTML = `Max. per keuze (per week):<br>${parts.join(' <strong>OF</strong> ')}`;
+    } else {
+        const total = perItemTotals.reduce((acc, p) => acc + p.weekly, 0);
+        summaryBox.textContent = `Totaal berekend: ca. ${total.toFixed(1)} standaardglazen per week`;
+    }
+}
+
 function renderSpecificFields(term) {
     const dynamicForm = document.getElementById('goal-dynamic-form');
     const stepTitle = document.getElementById('step2-main-title');
@@ -549,7 +724,7 @@ function renderSpecificFields(term) {
                         <input type="checkbox" id="goal-reminder-checkbox" ${reminderEnabled ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #2563eb;">
                         Ontvang een herinneringsmelding over een maand
                     </label>
-                    <p style="margin: 6px 0 0 28px; font-size: 15px; color: #64748b;">We sturen je dan een vriendelijk seintje om je voortgang te evalueren.</p>
+                    <p style="margin: 6px 0 0 28px; font-size: 15px; color: #64748b;">We tonen je dan een vriendelijke check-in bij het openen van de app om je voortgang te evalueren.</p>
                 </div>
             </div>
         `;
@@ -597,7 +772,7 @@ function renderSpecificFields(term) {
                 <div class="form-group" style="margin-bottom: 24px;">
                     <label style="display: block; font-weight: 800; color: #1e293b; margin-bottom: 4px; font-size: 15px;">Stap 1: Bepaal je maximale grenzen</label>
                     <p style="font-size: 14px; color: #64748b; margin-bottom: 12px; line-height: 1.5;">
-                        Voeg hieronder toe wat en hoeveel je maximaal wilt ${term.werkwoord} op een gebruiksmoment. Dit wordt je nieuwe ijkpunt.
+                        Voeg hieronder toe wat en hoeveel je maximaal wilt ${term.werkwoord}.
                     </p>
 
                     <div id="mindering-items-container"></div>
@@ -605,10 +780,12 @@ function renderSpecificFields(term) {
                     <button type="button" id="btn-add-mindering-item" style="margin-top: 12px; font-size: 14px; font-weight: 700; color: #2563eb; padding: 12px; width: 100%; border: 2px dashed #bfdbfe; background: #eff6ff; border-radius: 8px; cursor: pointer; transition: all 0.2s; ${fontStyle}">
                         ${addBtnText}
                     </button>
+
+                    <div id="mindering-combinatie-wrapper" style="display: none;"></div>
                 </div>
 
                 ${isAlcohol ? `
-                <div id="total-standard-glasses-summary" style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px 16px; border-radius: 8px; margin: 16px 0 24px 0; font-size: 14px; color: #1e40af; font-weight: 600; text-align: center;">
+                <div id="total-standard-glasses-summary" style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px 16px; border-radius: 8px; margin: 16px 0 24px 0; font-size: 14px; color: #1e40af; font-weight: 600; text-align: center; line-height: 1.5;">
                     Totaal berekend: ca. 0 standaardglazen per week
                 </div>
                 ` : ''}
@@ -645,7 +822,7 @@ function renderSpecificFields(term) {
                         <input type="checkbox" id="goal-reminder-checkbox" ${reminderEnabled ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #2563eb;">
                         Ontvang een herinneringsmelding over een maand
                     </label>
-                    <p style="margin: 6px 0 0 28px; font-size: 15px; color: #64748b;">We sturen je dan een vriendelijk seintje om te kijken hoe het ervoor staat met je doel.</p>
+                    <p style="margin: 6px 0 0 28px; font-size: 15px; color: #64748b;">We tonen je dan een vriendelijke check-in bij het openen van de app om te kijken hoe het ervoor staat met je doel.</p>
                 </div>
             </div>
         `;
@@ -664,10 +841,16 @@ function renderMinderingRows(term) {
     if (!container) return;
 
     const isAlcohol = term.middel === 'alcohol';
-    let totalWeeklyStandardGlasses = 0;
 
     container.innerHTML = minderingItems.map((item, index) => {
         const isOpen = activeAccordionIndex === index;
+
+        if (item.aantalPerDag !== '' && item.dagenPerWeek !== '') {
+            const product = parseFloat(item.aantalPerDag) * parseFloat(item.dagenPerWeek);
+            item.aantalPerWeek = Number.isInteger(product) ? String(product) : product.toFixed(1);
+        } else {
+            item.aantalPerWeek = '';
+        }
         
         if (isAlcohol) {
             let verpakkingOptions = `<option value="" ${!item.verpakking ? 'selected disabled' : ''}>-- Kies eenheid --</option>`;
@@ -749,8 +932,7 @@ function renderMinderingRows(term) {
             const perc = parseFloat(item.percentage) || 0;
             const alcoholInLiters = liters * (perc / 100);
             const standardGlassesPerUnit = alcoholInLiters > 0 ? alcoholInLiters / 0.01 : 0;
-            const weeklyTotalForThisItem = standardGlassesPerUnit * (parseInt(item.aantalPerWeek) || 0);
-            totalWeeklyStandardGlasses += weeklyTotalForThisItem;
+            const weeklyTotalForThisItem = standardGlassesPerUnit * (parseFloat(item.aantalPerWeek) || 0);
 
             const readableDrankName = item.drank ? (item.drank.charAt(0).toUpperCase() + item.drank.slice(1)) : 'Nog niet gekozen';
             const showStepUnit = Boolean(item.drank);
@@ -759,9 +941,9 @@ function renderMinderingRows(term) {
             return `
                 <div class="accordion-item" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
                     <div class="accordion-header" data-index="${index}" style="padding: 14px 16px; background: ${isOpen ? '#f1f5f9' : '#f8fafc'}; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                             <span style="font-weight: 600; font-size: 14px; color: #1e293b;">Soort: ${readableDrankName}</span>
-                            ${showStepMax ? `<span style="font-size: 14px; color: #64748b; background: #e2e8f0; padding: 2px 8px; border-radius: 12px;">ca. ${weeklyTotalForThisItem.toFixed(1)} st.gl/week</span>` : ''}
+                            ${showStepMax ? `<span class="item-header-glasses" style="font-size: 13px; color: #475569; background: #e2e8f0; padding: 2px 8px; border-radius: 12px;">ca. ${weeklyTotalForThisItem.toFixed(1)} standaardglazen/week</span>` : ''}
                         </div>
                         <div style="display: flex; align-items: center; gap: 12px;">
                             ${minderingItems.length > 1 ? `<button type="button" class="btn-remove-mindering" data-index="${index}" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 14px; font-weight: 600;">Verwijderen</button>` : ''}
@@ -816,8 +998,14 @@ function renderMinderingRows(term) {
                                 </div>
                                 <div>
                                     <label style="font-size: 14px; color: #64748b; font-weight: 600; display: block; margin-bottom: 4px;">Max. per week</label>
-                                    <input type="number" class="form-input drank-per-week-input" min="0" step="any" value="${item.aantalPerWeek}" style="padding: 10px; font-size: 14px; width: 100%; ${fontStyle}">
+                                    <input type="number" class="form-input drank-per-week-input" value="${item.aantalPerWeek}" readonly style="padding: 10px; font-size: 14px; width: 100%; background: #f1f5f9; color: #475569; cursor: not-allowed; ${fontStyle}">
                                 </div>
+                            </div>
+                            <div class="item-standard-glasses-info" style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 10px 12px; font-size: 13.5px; color: #1e40af; line-height: 1.45;">
+                                Komt neer op <strong>ca. ${weeklyTotalForThisItem.toFixed(1)} standaardglazen per week</strong>.
+                                <span style="display: block; font-size: 12px; color: #475569; margin-top: 2px;">
+                                    1 standaardglas = 10 gram pure alcohol (bijv. 1 pilsje van 250 ml of 1 wijntje van 100 ml).
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -846,7 +1034,7 @@ function renderMinderingRows(term) {
             } else if (middelKey.includes('coca')) {
                 watVeldHtml = `
                     <select class="form-input drank-type-select" style="padding: 10px; font-size: 14px; ${fontStyle}">
-                        <option value="Snuifcocaïne" ${item.drank === 'Snuifcocaïne' ? 'selected' : ''}>Snuifcocaïne</option>
+                        <option value="Cocaïne" ${item.drank === 'Cocaïne' ? 'selected' : ''}>Cocaïne</option>
                         <option value="Crack / Basecoke" ${item.drank === 'Crack / Basecoke' ? 'selected' : ''}>Crack / Basecoke</option>
                     </select>
                 `;
@@ -902,7 +1090,7 @@ function renderMinderingRows(term) {
                                 </div>
                                 <div>
                                     <label style="font-size: 14px; color: #64748b; font-weight: 600; display: block; margin-bottom: 4px;">Max. per week</label>
-                                    <input type="number" class="form-input drank-per-week-input" min="0" step="any" value="${item.aantalPerWeek}" style="padding: 10px; font-size: 14px; width: 100%; ${fontStyle}">
+                                    <input type="number" class="form-input drank-per-week-input" value="${item.aantalPerWeek}" readonly style="padding: 10px; font-size: 14px; width: 100%; background: #f1f5f9; color: #475569; cursor: not-allowed; ${fontStyle}">
                                 </div>
                             </div>
                         </div>
@@ -912,39 +1100,74 @@ function renderMinderingRows(term) {
         }
     }).join('');
 
-    if (isAlcohol) {
-        const summaryBox = document.getElementById('total-standard-glasses-summary');
-        if (summaryBox) {
-            summaryBox.textContent = `Totaal berekend: ca. ${totalWeeklyStandardGlasses.toFixed(1)} standaardglazen per week`;
-        }
-    }
+    renderCombinatieKeuze();
+    updateAlcoholSummary(term);
 }
 
 function updateMinderingItemsFromDOM(term) {
     const isAlcohol = term.middel === 'alcohol';
     const rows = document.querySelectorAll('.accordion-item');
     minderingItems = [];
+
     rows.forEach(row => {
+        const perDagRaw = row.querySelector('.drank-per-dag-input')?.value || '';
+        const dagenRaw = row.querySelector('.drank-dagen-per-week-input')?.value || '';
+        const perWeekInput = row.querySelector('.drank-per-week-input');
+
+        let berekendPerWeek = '';
+        if (perDagRaw !== '' && dagenRaw !== '') {
+            const product = parseFloat(perDagRaw) * parseFloat(dagenRaw);
+            berekendPerWeek = Number.isInteger(product) ? String(product) : product.toFixed(1);
+        }
+
+        if (perWeekInput) {
+            perWeekInput.value = berekendPerWeek;
+        }
+
         if (isAlcohol) {
+            const maat = parseFloat(row.querySelector('.drank-maat-select')?.value) || '';
+            const percVal = row.querySelector('.drank-percentage-select')?.value;
+            const percentage = percVal !== '' ? parseFloat(percVal) : '';
+
             minderingItems.push({
                 drank: row.querySelector('.drank-type-select')?.value || '',
                 verpakking: row.querySelector('.drank-verpakking-select')?.value || '',
-                maat: parseFloat(row.querySelector('.drank-maat-select')?.value) || '',
-                percentage: row.querySelector('.drank-percentage-select')?.value !== '' ? parseFloat(row.querySelector('.drank-percentage-select')?.value) : '',
-                aantalPerDag: row.querySelector('.drank-per-dag-input')?.value || '',
-                dagenPerWeek: row.querySelector('.drank-dagen-per-week-input')?.value || '',
-                aantalPerWeek: row.querySelector('.drank-per-week-input')?.value || ''
+                maat,
+                percentage,
+                aantalPerDag: perDagRaw,
+                dagenPerWeek: dagenRaw,
+                aantalPerWeek: berekendPerWeek
             });
+
+            const standardGlassesPerUnit = (maat && percentage !== '') ? (maat * (percentage / 100)) / 0.01 : 0;
+            const weeklyTotal = standardGlassesPerUnit * (parseFloat(berekendPerWeek) || 0);
+
+            const headerBadge = row.querySelector('.item-header-glasses');
+            if (headerBadge) {
+                headerBadge.textContent = `ca. ${weeklyTotal.toFixed(1)} standaardglazen/week`;
+            }
+
+            const infoBox = row.querySelector('.item-standard-glasses-info');
+            if (infoBox) {
+                infoBox.innerHTML = `
+                    Komt neer op <strong>ca. ${weeklyTotal.toFixed(1)} standaardglazen per week</strong>.
+                    <span style="display: block; font-size: 12px; color: #475569; margin-top: 2px;">
+                        1 standaardglas = 10 gram pure alcohol (bijv. 1 pilsje van 25 cl of 1 wijntje van 10 cl).
+                    </span>
+                `;
+            }
         } else {
             minderingItems.push({
                 drank: row.querySelector('.drank-type-select')?.value || '',
                 verpakking: row.querySelector('.drank-verpakking-select')?.value || '',
-                aantalPerDag: row.querySelector('.drank-per-dag-input')?.value || '',
-                dagenPerWeek: row.querySelector('.drank-dagen-per-week-input')?.value || '',
-                aantalPerWeek: row.querySelector('.drank-per-week-input')?.value || ''
+                aantalPerDag: perDagRaw,
+                dagenPerWeek: dagenRaw,
+                aantalPerWeek: berekendPerWeek
             });
         }
     });
+
+    updateAlcoholSummary(term);
 }
 
 function validateStep3(term) {
@@ -994,6 +1217,7 @@ function collectGoalData() {
 
     if (selectedGoalType === 'minderen') {
         data.minderingItems = minderingItems;
+        data.minderingCombinatie = minderingCombinatie;
         data.drinkDays = selectedDrinkDays;
     }
 

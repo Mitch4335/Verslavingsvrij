@@ -271,7 +271,7 @@ export function renderFasenVanVerandering(container, onComplete) {
             <!-- STAP 3: AFRONDING & FEEDBACK -->
             <section class="wizard-step" id="fase-step-finish" style="display: none;">
                 <div style="max-width: 600px; margin: 40px auto; padding: 32px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
-                    <div style="font-size: 64px; margin-bottom: 16px; display: inline-block;">🔄</div>
+                    <div style="font-size: 64px; margin-bottom: 16px; display: inline-block;">📈</div>
                     <h2 style="font-size: 24px; color: #1e293b; margin-bottom: 12px;">Inzicht Opgeslagen!</h2>
                     <p id="fasen-feedback-text" style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 32px;"></p>
                     <button type="button" id="btn-back-dashboard" style="background-color: #2563eb; color: white; border: none; padding: 12px 28px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 15px; transition: background 0.2s;">

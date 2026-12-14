@@ -1,6 +1,6 @@
 // src/main.js
 import { renderRedenenModule } from './components/modules/redenen-voor-verandering/redenen-voor-verandering.js';
-import { renderDoelenModule } from './components/modules/doelen-stellen/doelen-stellen.js';
+import { renderDoelenModule, checkGoalReminder } from './components/modules/doelen-stellen/doelen-stellen.js';
 import { renderEersteStappen } from './components/modules/eerste-stappen/eerste-stappen.js';
 import { renderPersoonlijkModule } from './components/modules/persoonlijk/persoonlijk.js';
 import { renderRegistratiesModule } from './components/modules/registraties/registraties.js';
@@ -1075,11 +1075,13 @@ document.addEventListener('click', (e) => {
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         initAddictionSwitcher();
-        renderDashboard(); 
+        renderDashboard();
+        checkGoalReminder();
     });
 } else {
     initAddictionSwitcher();
-    renderDashboard(); 
+    renderDashboard();
+    checkGoalReminder();
 }
 
 // =========================================================
@@ -1158,3 +1160,13 @@ window.addEventListener('popstate', (e) => {
 window.pushAppHistory = pushAppHistory;
 window.pushSubHistory = pushSubHistory;
 window.goBackSubHistory = goBackSubHistory;
+
+window.openProfielTab = function() {
+    pushAppHistory('profile');
+    updateBottomNav('btn-profile');
+    const appContent = document.getElementById('app-content') || document.getElementById('app');
+    if (appContent) {
+        appContent.innerHTML = renderPersoonlijkModule();
+        window.scrollTo(0, 0);
+    }
+};

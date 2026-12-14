@@ -73,22 +73,64 @@ function triggerConfetti(onFinish) {
     update();
 }
 
+const STEP_ORDER = [
+    'dopa-step-intro',
+    'dopa-step-1',
+    'dopa-step-2',
+    'dopa-step-3',
+    'dopa-step-4',
+    'dopa-step-5',
+    'dopa-step-6'
+];
+
+function restartStepAnimations(stepEl) {
+    const animatedEls = stepEl.querySelectorAll(
+        '.stagger-1, .stagger-2, .stagger-3, .stagger-4, .seq-item, .dopamine-animated-line, .svg-data-point'
+    );
+    animatedEls.forEach(el => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+    });
+}
+
 export function renderDopamineModule(onComplete) {
     window.scrollTo(0, 0);
-    
+
     loadCSS();
     const currentData = getActiveData();
     const term = currentData.terminologie;
+    const totalContentSteps = 5; // Stap 1 t/m 5 (exclusief intro en afrondscherm)
 
     const htmlContent = `
         <div class="module-container dopamine-container">
             <style>
-                @keyframes slideUpFade { 0% { opacity: 0; transform: translateY(15px); } 100% { opacity: 1; transform: translateY(0); } }
-                .stagger-1 { animation: slideUpFade 0.4s ease forwards; opacity: 0; animation-delay: 0.1s; }
-                .stagger-2 { animation: slideUpFade 0.4s ease forwards; opacity: 0; animation-delay: 0.2s; }
-                .stagger-3 { animation: slideUpFade 0.4s ease forwards; opacity: 0; animation-delay: 0.3s; }
-                .stagger-4 { animation: slideUpFade 0.4s ease forwards; opacity: 0; animation-delay: 0.4s; }
-                
+                @keyframes slideUpFade {
+                    0% { opacity: 0; transform: translateY(14px); }
+                    100% { opacity: 1; transform: translateY(0); }
+                }
+                @keyframes popInStep {
+                    0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+                    100% { opacity: 1; transform: scale(1) translateY(0); }
+                }
+
+                .stagger-1 { animation: slideUpFade 0.35s ease forwards; opacity: 0; animation-delay: 0.06s; }
+                .stagger-2 { animation: slideUpFade 0.35s ease forwards; opacity: 0; animation-delay: 0.18s; }
+                .stagger-3 { animation: slideUpFade 0.35s ease forwards; opacity: 0; animation-delay: 0.3s; }
+                .stagger-4 { animation: slideUpFade 0.35s ease forwards; opacity: 0; animation-delay: 0.4s; }
+
+                /* Chronologische opbouw voor Situatie -> Gedrag -> Gevolg -> Geheugen */
+                .seq-item {
+                    opacity: 0;
+                    animation: popInStep 0.35s ease forwards;
+                }
+                .seq-1 { animation-delay: 0.15s; }
+                .seq-arrow-1 { animation-delay: 0.45s; }
+                .seq-2 { animation-delay: 0.75s; }
+                .seq-arrow-2 { animation-delay: 1.05s; }
+                .seq-3 { animation-delay: 1.35s; }
+                .seq-feedback { animation-delay: 1.75s; }
+
                 .dopamine-container {
                     box-sizing: border-box;
                     max-width: 100%;
@@ -100,7 +142,15 @@ export function renderDopamineModule(onComplete) {
                     max-width: 100%;
                 }
 
-                .info-block { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); overflow-x: hidden; }
+                .info-block {
+                    background: #ffffff;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 12px;
+                    padding: 16px;
+                    margin-bottom: 16px;
+                    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+                    overflow-x: hidden;
+                }
                 .info-block-border-blue { border-left: 4px solid #3b82f6; }
                 .info-block-border-orange { border-left: 4px solid #f59e0b; }
                 .info-block-border-green { border-left: 4px solid #10b981; }
@@ -108,11 +158,11 @@ export function renderDopamineModule(onComplete) {
                 .info-block-border-purple { border-left: 4px solid #8b5cf6; }
 
                 .dopa-list {
-                    margin: 0 0 16px 20px;
+                    margin: 0 0 14px 20px;
                     padding: 0;
                     color: #334155;
                     font-size: 15px;
-                    line-height: 1.6;
+                    line-height: 1.55;
                     display: flex;
                     flex-direction: column;
                     gap: 8px;
@@ -120,7 +170,7 @@ export function renderDopamineModule(onComplete) {
 
                 @media (max-width: 600px) {
                     .dopa-list {
-                        font-size: var(--mobiel-tekstformaat, 16.5px);
+                        font-size: var(--mobiel-tekstformaat, 16px);
                         line-height: 1.55;
                         color: #1e293b;
                     }
@@ -128,13 +178,13 @@ export function renderDopamineModule(onComplete) {
 
                 /* Standaard (mobiel): verticaal onder elkaar */
                 .g-schema-container {
-                    padding: 16px 12px !important;
+                    padding: 14px 10px !important;
                 }
                 .g-schema-flow {
                     display: flex !important;
                     flex-direction: column !important;
                     align-items: center !important;
-                    gap: 8px !important;
+                    gap: 6px !important;
                 }
                 .schema-node {
                     width: 100% !important;
@@ -152,14 +202,14 @@ export function renderDopamineModule(onComplete) {
                 .schema-feedback .feedback-text {
                     white-space: normal !important;
                     text-align: center !important;
-                    margin-top: 12px !important;
+                    margin-top: 10px !important;
                     font-size: 14px !important;
                 }
 
                 /* Laptop / desktop (vanaf 768px): horizontaal naast elkaar */
                 @media (min-width: 768px) {
                     .info-block {
-                        padding: 24px;
+                        padding: 22px;
                     }
                     .g-schema-flow {
                         flex-direction: row !important;
@@ -181,139 +231,162 @@ export function renderDopamineModule(onComplete) {
             </style>
 
             <div class="progress-bar-container">
-                <div class="progress-bar" id="dopamine-progress-bar" style="width: 20%; transition: width 0.3s ease;"></div>
+                <div class="progress-bar" id="dopamine-progress-bar" style="width: 17%; transition: width 0.3s ease;"></div>
             </div>
 
-            <!-- STAP 0: INTRODUCTIE -->
+            <!-- STAP 0: INTRODUCTIE (2 blokken) -->
             <section class="wizard-step active" id="dopa-step-intro" style="display: block;">
                 <div style="max-width: 700px; margin: 0 auto; padding: 20px; font-family: inherit;">
-                    <div style="margin-bottom: 32px;">
+                    <div style="margin-bottom: 24px;">
                         <span style="font-size: 14px; font-weight: 600; color: #2563eb; text-transform: uppercase; letter-spacing: 0.5px;">Module Introductie</span>
                         <h2 style="font-size: 24px; color: #1e293b; margin-top: 4px;">Je brein en dopamine</h2>
                     </div>
 
-                    <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 32px;">
+                    <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px;">
                         <div class="stagger-1 info-block info-block-border-blue" style="margin-bottom: 0;">
-                            <span style="font-size: 24px; display: block; margin-bottom: 8px;">🧠</span>
-                            <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
-                                <strong>De biologische motor.</strong> Veranderen heeft alles te maken met hoe ons brein werkt. In deze module leggen we je uit wat er precies in je hoofd gebeurt wanneer je de neiging voelt om te ${term.werkwoord}.
+                            <span style="font-size: 22px; display: block; margin-bottom: 6px;">🧠</span>
+                            <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.55;">
+                                <strong>Dopamine als motivator.</strong> In deze module ontdek je wat er in je brein gebeurt als je de neiging voelt om te ${term.werkwoord}. Dopamine helpt ons doelen na te streven en gewoontes te herhalen.
                             </p>
                         </div>
-                        <div class="stagger-2 info-block info-block-border-orange" style="margin-bottom: 0;">
-                            <span style="font-size: 24px; display: block; margin-bottom: 8px;">🔄</span>
-                            <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
-                                <strong>Logische reactie.</strong> We kijken hierbij specifiek naar <strong>dopamine</strong>: de stof in onze hersenen die ons motiveert en gedrag stuurt.
-                            </p>
-                        </div>
-                        <div class="stagger-3 info-block info-block-border-green" style="margin-bottom: 0;">
-                            <span style="font-size: 24px; display: block; margin-bottom: 8px;">💡</span>
-                            <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
-                                <strong>Geen zwakte.</strong> Door dit te begrijpen, zul je ontdekken dat trek en sterke gewoontes geen tekenen van zwakte zijn, maar een logisch fysiologisch proces.
+                        <div class="stagger-2 info-block info-block-border-green" style="margin-bottom: 0;">
+                            <span style="font-size: 22px; display: block; margin-bottom: 6px;">💡</span>
+                            <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.55;">
+                                <strong>Geen zwakte.</strong> Trek en hardnekkige gewoontes zijn geen teken van zwakte, maar een logische reactie van je hersenen.
                             </p>
                         </div>
                     </div>
 
-                    <div class="stagger-4 button-group" style="display: flex; justify-content: flex-end;">
+                    <div class="stagger-3 button-group" style="display: flex; justify-content: flex-end;">
                         <button type="button" class="btn-primary next-step" data-next="dopa-step-1" style="background-color: #2563eb; color: white; border: none; padding: 12px 28px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 15px;">Start de uitleg &rarr;</button>
                     </div>
                 </div>
             </section>
 
-            <!-- STAP 1: DE MOTIVATOR EN EVOLUTIE -->
+            <!-- STAP 1: WAT DOET DOPAMINE? (2 blokken) -->
             <section class="wizard-step" id="dopa-step-1" style="display: none;">
                 <div style="max-width: 700px; margin: 0 auto; padding: 20px; font-family: inherit;">
-                    <div style="margin-bottom: 24px;">
-                        <span class="step-indicator" style="font-size: 14px; font-weight: 600; color: #2563eb; text-transform: uppercase; letter-spacing: 0.5px;">Stap 1 van 4</span>
+                    <div style="margin-bottom: 20px;">
+                        <span class="step-indicator" style="font-size: 14px; font-weight: 600; color: #2563eb; text-transform: uppercase; letter-spacing: 0.5px;">Stap 1 van ${totalContentSteps}</span>
                         <h2 style="font-size: 24px; color: #1e293b; margin-top: 4px;">De motor van ons gedrag</h2>
                     </div>
 
                     <div class="info-block info-block-border-blue stagger-1">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
                             <span style="font-size: 22px;">🔋</span>
                             <h4 style="font-size: 18px; margin: 0; color: #1e293b;">Dopamine is een motivator</h4>
                         </div>
-                        <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0 0 10px 0;"><strong>Dopamine is een stof in je hersenen die zorgt voor een gevoel van beloning en plezier.</strong></p>
-                        <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0;">Daarom noemen we het vaak een 'beloningsstofje'. De belangrijkste functie is echter <strong>motivatie</strong>: het spoort je aan om gedrag dat goed voelt, nog eens te herhalen.</p>
+                        <p style="font-size: 15px; color: #334155; line-height: 1.55; margin: 0;">
+                            Dopamine wordt vaak een 'beloningsstofje' genoemd, maar draait vooral om <strong>motivatie</strong>: het spoort je aan om gedrag dat goed voelt vaker te doen.
+                        </p>
                     </div>
 
                     <div class="info-block info-block-border-green stagger-2">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                            <span style="font-size: 22px;">🍽️</span>
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <span style="font-size: 22px;">🏋️</span>
                             <h4 style="font-size: 18px; margin: 0; color: #1e293b;">Een voorbeeld uit het dagelijks leven</h4>
                         </div>
-                        <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0 0 10px 0;">Stel, je gaat naar een restaurant met vrienden. Je kletst, eet lekker en hebt een fijne avond.</p>
-                        <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0;">Je brein maakt dopamine aan en slaat dat op in je geheugen. Daardoor raak je gemotiveerd om dit in de toekomst vaker te doen.</p>
+                        <p style="font-size: 15px; color: #334155; line-height: 1.55; margin: 0 0 10px 0;">
+                            Stel, je gaat naar de sportschool. Misschien had je vooraf weinig zin, maar tijdens het sporten voel je je beter en achteraf ben je <strong>trots op jezelf</strong>. Dat goede gevoel ontstaat door dopamine!
+                        </p>
+                        <p style="font-size: 15px; color: #334155; line-height: 1.55; margin: 0;">
+                            Je brein slaat dit op in je geheugen, waardoor je gemotiveerd raakt om het vaker te doen.
+                        </p>
                     </div>
 
-                    <div class="info-block stagger-3" style="background: #f8fafc; border-left: 4px solid #64748b;">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                            <span style="font-size: 22px;">🧬</span>
-                            <h4 style="font-size: 17px; margin: 0; color: #1e293b;">Slim overlevingsmechanisme</h4>
-                        </div>
-                        <p style="margin: 0; font-size: 15px; color: #475569; line-height: 1.6;">Evolutionair gezien is dit heel belangrijk: ons brein beloont gedrag dat gezond is voor onszelf en ons voortbestaan — zoals eten, drinken, beweging, sociaal contact en seksualiteit.</p>
-                    </div>
-
-                    <div class="stagger-4 button-group" style="display: flex; justify-content: space-between; margin-top: 24px;">
+                    <div class="stagger-3 button-group" style="display: flex; justify-content: space-between; margin-top: 20px;">
                         <button type="button" class="btn-secondary prev-step" data-prev="dopa-step-intro" style="background-color: #64748b; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">&larr; Terug</button>
-                        <button type="button" class="btn-primary next-step" data-next="dopa-step-2" style="background-color: #2563eb; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">Hoe werkt dit bij verslaving? &rarr;</button>
+                        <button type="button" class="btn-primary next-step" data-next="dopa-step-2" style="background-color: #2563eb; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">Volgende &rarr;</button>
                     </div>
                 </div>
             </section>
 
-            <!-- STAP 2: DE KOPPELING EN DE TSUNAMI -->
+            <!-- STAP 2: EVOLUTIE & SCHEMA SITUATIE -> GEDRAG -> GEVOLG (2 blokken) -->
             <section class="wizard-step" id="dopa-step-2" style="display: none;">
                 <div style="max-width: 700px; margin: 0 auto; padding: 20px; font-family: inherit;">
-                    <div style="margin-bottom: 24px;">
-                        <span class="step-indicator" style="font-size: 14px; font-weight: 600; color: #f59e0b; text-transform: uppercase; letter-spacing: 0.5px;">Stap 2 van 4</span>
+                    <div style="margin-bottom: 20px;">
+                        <span class="step-indicator" style="font-size: 14px; font-weight: 600; color: #f59e0b; text-transform: uppercase; letter-spacing: 0.5px;">Stap 2 van ${totalContentSteps}</span>
                         <h2 style="font-size: 24px; color: #1e293b; margin-top: 4px;">Een ijzersterke koppeling</h2>
                     </div>
 
-                    <div class="info-block info-block-border-orange stagger-1">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                            <span style="font-size: 22px;">🔄</span>
-                            <h4 style="font-size: 18px; margin: 0; color: #1e293b;">Leren en herhalen</h4>
+                    <div class="info-block stagger-1" style="background: #f8fafc; border-left: 4px solid #64748b;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                            <span style="font-size: 22px;">🧬</span>
+                            <h4 style="font-size: 17px; margin: 0; color: #1e293b;">Slim overlevingsmechanisme</h4>
                         </div>
-                        <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0 0 20px 0;">
-                            Dit leerproces werkt als een kettingreactie: een <strong>situatie</strong> leidt tot <strong>gedrag</strong>, wat zorgt voor een belonend <strong>gevolg</strong>. Je geheugen slaat die koppeling direct op.
+                        <p style="margin: 0; font-size: 15px; color: #475569; line-height: 1.55;">
+                            Ons brein beloont gedrag dat gezond is voor ons voortbestaan, zoals eten, drinken, beweging en sociaal contact.
                         </p>
-
-                        <div class="g-schema-container">
-                            <div class="g-schema-flow">
-                                <div class="schema-node node-situatie">
-                                    <span class="node-title">Situatie</span>
-                                    <span class="node-sub">(bijv. stress of<br>gezelligheid)</span>
-                                </div>
-                                <div class="schema-arrow">➔</div>
-                                <div class="schema-node node-gedrag">
-                                    <span class="node-title">Gedrag</span>
-                                    <span class="node-sub">(${term.werkwoord})</span>
-                                </div>
-                                <div class="schema-arrow">➔</div>
-                                <div class="schema-node node-gevolg">
-                                    <span class="node-title">Gevolg</span>
-                                    <span class="node-sub">(dopamine-piek)</span>
-                                </div>
-                            </div>
-                            <div class="schema-feedback">
-                                <div class="feedback-line"></div>
-                                <div class="feedback-text">🧠 Geheugen slaat de koppeling op ↩️</div>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="info-block info-block-border-orange stagger-2">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                            <span style="font-size: 22px;">⚡</span>
-                            <h4 style="font-size: 18px; margin: 0; color: #1e293b;">Hoe middelen dit systeem kapen</h4>
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <span style="font-size: 22px;">🔄</span>
+                            <h4 style="font-size: 18px; margin: 0; color: #1e293b;">Zo ontstaat een gewoonte</h4>
                         </div>
-                        <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0 0 12px 0;">Middelen (of gokken) maken een veel diepere indruk dan natuurlijk gedrag, omdat ze op drie manieren heftiger werken:</p>
-                        <ul class="dopa-list">
-                            <li><strong>Sterker:</strong> een onnatuurlijk grote explosie van dopamine.</li>
-                            <li><strong>Sneller:</strong> het belonende effect is vrijwel direct merkbaar.</li>
-                            <li><strong>Gemakkelijker:</strong> je hoeft er nauwelijks moeite voor te doen (je pakt het simpelweg, zonder eerst te hoeven sporten).</li>
-                        </ul>
+                        <p style="font-size: 15px; color: #334155; line-height: 1.55; margin: 0 0 14px 0;">
+                            Een situatie leidt tot gedrag met een belonend gevolg. Kijk stap voor stap hoe die koppeling ontstaat:
+                        </p>
 
-                        <div class="dopamine-chart">
+                        <div class="g-schema-container">
+                        <div class="g-schema-flow">
+                            <div class="schema-node node-situatie seq-item seq-1">
+                                <span class="node-title">Situatie</span>
+                                <span class="node-sub">(stress)</span>
+                            </div>
+                            <div class="schema-arrow seq-item seq-arrow-1">➔</div>
+                            <div class="schema-node node-gedrag seq-item seq-2">
+                                <span class="node-title">Gedrag</span>
+                                <span class="node-sub">(sporten)</span>
+                            </div>
+                            <div class="schema-arrow seq-item seq-arrow-2">➔</div>
+                            <div class="schema-node node-gevolg seq-item seq-3">
+                                <span class="node-title">Gevolg</span>
+                                <span class="node-sub">(rust, fijn gevoel, trots)</span>
+                            </div>
+                        </div>
+                        <div class="schema-feedback seq-item seq-feedback">
+                            <div class="feedback-line"></div>
+                            <div class="feedback-text">
+                                <span>🧠</span>
+                                <span>Geheugen slaat deze koppeling op</span>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+
+                    <div class="stagger-3 button-group" style="display: flex; justify-content: space-between; margin-top: 20px;">
+                        <button type="button" class="btn-secondary prev-step" data-prev="dopa-step-1" style="background-color: #64748b; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">&larr; Vorige</button>
+                        <button type="button" class="btn-primary next-step" data-next="dopa-step-3" style="background-color: #2563eb; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">Hoe werkt dit bij gebruik? &rarr;</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STAP 3: KAPING VAN HET SYSTEEM (2 blokken) -->
+            <section class="wizard-step" id="dopa-step-3" style="display: none;">
+                <div style="max-width: 700px; margin: 0 auto; padding: 20px; font-family: inherit;">
+                    <div style="margin-bottom: 20px;">
+                        <span class="step-indicator" style="font-size: 14px; font-weight: 600; color: #f59e0b; text-transform: uppercase; letter-spacing: 0.5px;">Stap 3 van ${totalContentSteps}</span>
+                        <h2 style="font-size: 24px; color: #1e293b; margin-top: 4px;">Waarom het zo heftig voelt</h2>
+                    </div>
+
+                    <div class="info-block info-block-border-orange stagger-1">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                        <span style="font-size: 22px;">⚡</span>
+                        <h4 style="font-size: 18px; margin: 0; color: #1e293b;">Het beloningssysteem wordt gekaapt</h4>
+                    </div>
+                    <p style="font-size: 15px; color: #334155; line-height: 1.55; margin: 0 0 10px 0;">
+                        Middelen of gokken zijn niet gezond, maar ze <strong>kapen</strong> dit systeem. Ze houden je brein voor de gek doordat ze op drie manieren heftiger werken dan natuurlijk gedrag:
+                    </p>
+                    <ul class="dopa-list">
+                        <li><strong>Sterker:</strong> een onnatuurlijk grote dopamine-explosie.</li>
+                        <li><strong>Sneller:</strong> het effect is bijna direct voelbaar.</li>
+                        <li><strong>Gemakkelijker:</strong> weinig moeite vooraf nodig.</li>
+                    </ul>
+                </div>
+
+                    <div class="info-block info-block-border-orange stagger-2">
+                        <div class="dopamine-chart" style="margin-top: 0;">
                             <div class="bar-row">
                                 <span class="bar-label">Normaal (sporten/eten)</span>
                                 <div class="bar-track"><div class="bar-fill bar-normal"></div></div>
@@ -325,58 +398,43 @@ export function renderDopamineModule(onComplete) {
                         </div>
                     </div>
 
-                    <div class="info-block info-block-border-red stagger-3" style="background: #fef2f2; border-color: #fca5a5; border-left-color: #ef4444;">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                            <span style="font-size: 22px;">🛡️</span>
-                            <h4 style="font-size: 17px; margin: 0; color: #991b1b;">Waarom alles tijdelijk vlak voelt</h4>
-                        </div>
-                        <p style="margin: 0 0 10px 0; font-size: 15px; color: #991b1b; line-height: 1.6;">Om zichzelf te beschermen tegen deze enorme dopamine-explosie, schakelt je brein tijdelijk een deel van zijn eigen dopamine-ontvangers uit.</p>
-                        <p style="margin: 0; font-size: 15px; color: #991b1b; line-height: 1.6;">Alledaagse dingen leveren daardoor opeens te weinig dopamine op. <strong>Alles voelt tijdelijk saai of vlak.</strong></p>
-                    </div>
-
-                    <div class="stagger-4 button-group" style="display: flex; justify-content: space-between; margin-top: 24px;">
-                        <button type="button" class="btn-secondary prev-step" data-prev="dopa-step-1" style="background-color: #64748b; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">&larr; Vorige</button>
-                        <button type="button" class="btn-primary next-step" data-next="dopa-step-3" style="background-color: #2563eb; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">Volgende &rarr;</button>
+                    <div class="stagger-3 button-group" style="display: flex; justify-content: space-between; margin-top: 20px;">
+                        <button type="button" class="btn-secondary prev-step" data-prev="dopa-step-2" style="background-color: #64748b; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">&larr; Vorige</button>
+                        <button type="button" class="btn-primary next-step" data-next="dopa-step-4" style="background-color: #2563eb; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">Volgende &rarr;</button>
                     </div>
                 </div>
             </section>
 
-            <!-- STAP 3: HET SNOEPWINKEL EFFECT (TREK) -->
-            <section class="wizard-step" id="dopa-step-3" style="display: none;">
+            <!-- STAP 4: TRIGGERS & DE DOPAMINE-CURVE (2 blokken) -->
+            <section class="wizard-step" id="dopa-step-4" style="display: none;">
                 <div style="max-width: 700px; margin: 0 auto; padding: 20px; font-family: inherit;">
-                    <div style="margin-bottom: 24px;">
-                        <span class="step-indicator" style="font-size: 14px; font-weight: 600; color: #8b5cf6; text-transform: uppercase; letter-spacing: 0.5px;">Stap 3 van 4</span>
-                        <h2 style="font-size: 24px; color: #1e293b; margin-top: 4px;">Het 'Snoepwinkel-effect'</h2>
+                    <div style="margin-bottom: 20px;">
+                        <span class="step-indicator" style="font-size: 14px; font-weight: 600; color: #8b5cf6; text-transform: uppercase; letter-spacing: 0.5px;">Stap 4 van ${totalContentSteps}</span>
+                        <h2 style="font-size: 24px; color: #1e293b; margin-top: 4px;">Trek en de dopamine-piek</h2>
                     </div>
 
                     <div class="info-block info-block-border-purple stagger-1">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                            <span style="font-size: 22px;">🎬</span>
-                            <h4 style="font-size: 18px; margin: 0; color: #1e293b;">Het filmpje begint te spelen</h4>
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                            <span style="font-size: 22px;">🎯</span>
+                            <h4 style="font-size: 18px; margin: 0; color: #1e293b;">De situatie wekt trek op</h4>
                         </div>
-                        <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0 0 12px 0;">Door die hoge pieken wordt het ${term.werkwoord} na verloop van tijd een automatische gewoonte. Het speelt zich af als een filmpje in je hoofd, dat vaak al ruim vóór het daadwerkelijke gebruik start.</p>
-                        <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0 0 8px 0;">Een specifieke situatie wekt de trek op. Die trigger kan twee vormen hebben:</p>
+                        <p style="font-size: 15px; color: #334155; line-height: 1.55; margin: 0 0 10px 0;">
+                            Een situatie die de drang om te ${term.werkwoord} oproept, bestaat uit twee soorten factoren:
+                        </p>
                         <ul class="dopa-list" style="margin-bottom: 0;">
-                            <li><strong>Intern:</strong> een emotie of lichamelijk gevoel.</li>
-                            <li><strong>Extern:</strong> een bepaalde tijd, plaats of persoon.</li>
+                            <li><strong>Intern:</strong> emoties, stress, verveling of een lichamelijk gevoel.</li>
+                            <li><strong>Extern:</strong> een bepaalde plek, tijdstip of gezelschap.</li>
                         </ul>
                     </div>
 
                     <div class="info-block info-block-border-purple stagger-2">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                            <span style="font-size: 22px;">🍬</span>
-                            <h4 style="font-size: 18px; margin: 0; color: #1e293b;">Het 'kind in een snoepwinkel'-effect</h4>
-                        </div>
-                        <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0 0 10px 0;">Al direct na die situatie begint de dopamine te stijgen. Alleen de <strong>verwachting en voorpret</strong> zorgen al voor hevige trekgedachten en een sterke drang om te ${term.werkwoord}.</p>
-                        <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0;">Vaak is die voorpret in je brein zelfs sterker dan de werkelijke beloning, waardoor het uiteindelijke effect weleens tegenvalt.</p>
-                    </div>
-
-                    <div class="info-block info-block-border-purple stagger-3">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
                             <span style="font-size: 22px;">📈</span>
                             <h4 style="font-size: 18px; margin: 0; color: #1e293b;">De piek en de daling</h4>
                         </div>
-                        <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0 0 20px 0;">Zodra je daadwerkelijk gaat ${term.werkwoord}, stijgt de dopamine nog even door tot een piek — waarna deze weer snel terugvalt naar het basisniveau.</p>
+                        <p style="font-size: 15px; color: #334155; line-height: 1.55; margin: 0 0 16px 0;">
+                            Al bij de situatie stijgt je dopamine. Daardoor krijg je trekgevoelens en -gedachten. Bij het ${term.werkwoord} piekt deze kort, om daarna weer snel te dalen.
+                        </p>
 
                         <div class="svg-graph-container">
                             <svg viewBox="0 0 400 220" width="100%" height="100%" style="overflow: visible;">
@@ -402,54 +460,61 @@ export function renderDopamineModule(onComplete) {
                         </div>
                     </div>
 
-                    <div class="stagger-4 button-group" style="display: flex; justify-content: space-between; margin-top: 24px;">
-                        <button type="button" class="btn-secondary prev-step" data-prev="dopa-step-2" style="background-color: #64748b; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">&larr; Vorige</button>
-                        <button type="button" class="btn-primary next-step" data-next="dopa-step-4" style="background-color: #2563eb; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">Hoe stopt dit? &rarr;</button>
+                    <div class="stagger-3 button-group" style="display: flex; justify-content: space-between; margin-top: 20px;">
+                        <button type="button" class="btn-secondary prev-step" data-prev="dopa-step-3" style="background-color: #64748b; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">&larr; Vorige</button>
+                        <button type="button" class="btn-primary next-step" data-next="dopa-step-5" style="background-color: #2563eb; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">Hoe herstelt dit? &rarr;</button>
                     </div>
                 </div>
             </section>
 
-            <!-- STAP 4: HERSTEL (NEUROPLASTICITEIT) -->
-            <section class="wizard-step" id="dopa-step-4" style="display: none;">
+            <!-- STAP 5: VLAK GEVOEL & HERSTEL (2 blokken) -->
+            <section class="wizard-step" id="dopa-step-5" style="display: none;">
                 <div style="max-width: 700px; margin: 0 auto; padding: 20px; font-family: inherit;">
-                    <div style="margin-bottom: 24px;">
-                        <span class="step-indicator" style="font-size: 14px; font-weight: 600; color: #10b981; text-transform: uppercase; letter-spacing: 0.5px;">Stap 4 van 4</span>
-                        <h2 style="font-size: 24px; color: #1e293b; margin-top: 4px;">Je brein is kneedbaar</h2>
+                    <div style="margin-bottom: 20px;">
+                        <span class="step-indicator" style="font-size: 14px; font-weight: 600; color: #10b981; text-transform: uppercase; letter-spacing: 0.5px;">Stap 5 van ${totalContentSteps}</span>
+                        <h2 style="font-size: 24px; color: #1e293b; margin-top: 4px;">Je brein kan herstellen</h2>
                     </div>
 
-                    <div class="info-block info-block-border-green stagger-1">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                            <span style="font-size: 22px;">🌱</span>
-                            <h4 style="font-size: 18px; margin: 0; color: #1e293b;">Neuroplasticiteit: je brein herstelt</h4>
+                    <div class="info-block info-block-border-red stagger-1" style="background: #fef2f2; border-color: #fca5a5; border-left-color: #ef4444;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                            <span style="font-size: 22px;">🛡️</span>
+                            <h4 style="font-size: 17px; margin: 0; color: #991b1b;">Waarom alles tijdelijk vlak voelt</h4>
                         </div>
-                        <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0 0 10px 0;">Het prachtige van ons brein is <strong>neuroplasticiteit</strong>: het brein past zich aan. Stop of minder je een tijdje met ${term.werkwoord}, dan merkt je brein dat de enorme dopamine-explosies wegblijven.</p>
-                        <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0;">Langzaam zet het de dopamine-ontvangers weer aan. Het vlakke gevoel verdwijnt en je haalt weer oprecht plezier uit een simpele wandeling of hobby.</p>
+                        <p style="margin: 0; font-size: 15px; color: #991b1b; line-height: 1.55;">
+                            Om zichzelf tegen die enorme piek te beschermen, dempt je brein tijdelijk een deel van de dopamine-ontvangers. Gewone dingen voelen daardoor even saai of vlak.
+                        </p>
                     </div>
 
                     <div class="info-block info-block-border-green stagger-2" style="background: #f0fdf4; border-color: #bbf7d0; border-left-color: #10b981;">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                            <span style="font-size: 22px;">⏸️</span>
-                            <h4 style="font-size: 17px; margin: 0; color: #166534;">Jouw wapen: het filmpje pauzeren</h4>
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                            <span style="font-size: 22px;">🌱</span>
+                            <h4 style="font-size: 18px; margin: 0; color: #166534;">Herstellend brein</h4>
                         </div>
-                        <p style="margin: 0 0 10px 0; font-size: 15px; color: #166534; line-height: 1.6;">Door in <strong>Registraties</strong> je situaties bij te houden, leer je precies welke interne en externe factoren jouw gewoonte opstarten.</p>
-                        <p style="margin: 0; font-size: 15px; color: #166534; line-height: 1.6;">Herken je de voortekenen? Dan kun jij het 'filmpje' bewust op pauze zetten voordat je bij de piek uitkomt.</p>
+                        <p style="font-size: 15px; color: #166534; line-height: 1.55; margin: 0;">
+                            Minder of stop je een paar weken met ${term.werkwoord}, dan zet je brein de dopamine-ontvangers geleidelijk weer open. Alledaags plezier komt dan weer terug.
+                        </p>
                     </div>
 
-                    <div class="stagger-3 button-group" style="display: flex; justify-content: space-between; margin-top: 24px;">
-                        <button type="button" class="btn-secondary prev-step" data-prev="dopa-step-3" style="background-color: #64748b; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">&larr; Vorige</button>
+                    <div class="stagger-3 button-group" style="display: flex; justify-content: space-between; margin-top: 20px;">
+                        <button type="button" class="btn-secondary prev-step" data-prev="dopa-step-4" style="background-color: #64748b; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">&larr; Vorige</button>
                         <button type="button" class="btn-primary" id="btn-finish-dopamine" style="background-color: #10b981; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">Module Afronden 🎉</button>
                     </div>
                 </div>
             </section>
 
-            <!-- STAP 5: AFRONDING & SUCCES -->
-            <section class="wizard-step" id="dopa-step-5" style="display: none;">
+            <!-- STAP 6: AFRONDING & SUCCES -->
+            <section class="wizard-step" id="dopa-step-6" style="display: none;">
                 <div style="max-width: 600px; margin: 40px auto; padding: 32px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
                     <div style="font-size: 64px; margin-bottom: 16px; display: inline-block;">🧠</div>
                     <h2 style="font-size: 24px; color: #1e293b; margin-bottom: 12px;">Module Afgerond!</h2>
-                    <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 32px;">
-                        Geweldig! Je weet nu precies hoe jouw brein werkt en waarom trek een logische reactie is. Gebruik deze kennis om je gedrag in de praktijk te sturen. Veel succes!
+                    <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 20px;">
+                        Goed gedaan! Je weet nu hoe dopamine en trek werken.
                     </p>
+                    <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px; margin-bottom: 28px; text-align: left;">
+                        <p style="margin: 0; font-size: 14.5px; color: #166534; line-height: 1.55;">
+                            <strong>⏸️ Tip voor de praktijk:</strong> Houd je situaties bij in <strong>Registraties</strong>. Zo herken je jouw triggers sneller en kun je het 'filmpje' bewust op pauze zetten.
+                        </p>
+                    </div>
                     <button type="button" id="btn-back-dashboard" style="background-color: #2563eb; color: white; border: none; padding: 12px 28px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 15px; transition: background 0.2s;">
                         Terug naar overzicht
                     </button>
@@ -471,20 +536,20 @@ export function renderDopamineModule(onComplete) {
                 showStep(nextBtn.getAttribute('data-next'));
                 return;
             }
-            
+
             const prevBtn = e.target.closest('.prev-step');
             if (prevBtn) {
                 showStep(prevBtn.getAttribute('data-prev'));
                 return;
             }
-            
+
             const finishBtn = e.target.closest('#btn-finish-dopamine');
             if (finishBtn) {
                 triggerConfetti();
-                showStep('dopa-step-5');
+                showStep('dopa-step-6');
                 return;
             }
-            
+
             const backDashBtn = e.target.closest('#btn-back-dashboard');
             if (backDashBtn) {
                 if (typeof onComplete === 'function') {
@@ -506,26 +571,26 @@ function showStep(stepId) {
         step.style.display = 'none';
         step.classList.remove('active');
     });
-    
+
     const targetStep = container.querySelector(`#${stepId}`);
     if (targetStep) {
         targetStep.style.display = 'block';
         targetStep.classList.add('active');
+        restartStepAnimations(targetStep);
     }
 
     const progressBarContainer = container.querySelector('.progress-bar-container');
     const progressBar = container.querySelector('#dopamine-progress-bar');
-    
-    if (stepId === 'dopa-step-5') {
+
+    if (stepId === 'dopa-step-6') {
         if (progressBarContainer) progressBarContainer.style.display = 'none';
     } else {
         if (progressBarContainer) progressBarContainer.style.display = 'block';
-        if (progressBar) {
-            if (stepId === 'dopa-step-intro') progressBar.style.width = '20%';
-            else if (stepId === 'dopa-step-1') progressBar.style.width = '40%';
-            else if (stepId === 'dopa-step-2') progressBar.style.width = '60%';
-            else if (stepId === 'dopa-step-3') progressBar.style.width = '80%';
-            else if (stepId === 'dopa-step-4') progressBar.style.width = '100%';
+        const stepIndex = STEP_ORDER.indexOf(stepId);
+        const totalSteps = STEP_ORDER.length - 1; // exclusief afrondscherm
+        if (progressBar && stepIndex >= 0) {
+            const percentage = Math.round(((stepIndex + 1) / totalSteps) * 100);
+            progressBar.style.width = `${percentage}%`;
         }
     }
 }

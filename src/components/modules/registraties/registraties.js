@@ -637,7 +637,7 @@ window.renderFormulier = function(editData = null) {
                 <div style="display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px;">
                     <label style="font-size: 14px; font-weight: 600; color: #64748b;">Wat precies?</label>
                     <select id="reg-coc-wat" class="form-input" style="border-radius: 8px; padding: 10px;" onchange="checkStep3Completion()">
-                        <option value="Snuifcocaïne">Snuifcocaïne</option>
+                        <option value="Cocaïne">Cocaïne</option>
                         <option value="Crack / Basecoke">Crack / Basecoke</option>
                     </select>
                 </div>
@@ -724,28 +724,22 @@ window.renderFormulier = function(editData = null) {
                 <div class="progress-bar" id="reg-progress-bar" style="width: 10%; height: 100%; background: #2563eb; transition: width 0.3s; border-radius: 3px;"></div>
             </div>
 
-            <!-- STAP 0: INTRODUCTIE -->
+                        <!-- STAP 0: INTRODUCTIE (2 blokken) -->
             <section class="wizard-step active" id="reg-step-intro">
                 <div style="max-width: 700px; margin: 0 auto; padding: 20px; font-family: inherit;">
-                    <div style="margin-bottom: 32px;">
+                    <div style="margin-bottom: 24px;">
                         <span style="font-size: 14px; font-weight: 600; color: #2563eb; text-transform: uppercase; letter-spacing: 0.5px;">Nieuwe Registratie</span>
                         <h2 style="font-size: 24px; color: #1e293b; margin-top: 4px;">Inzicht door registratie</h2>
                     </div>
 
-                    <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 32px;">
-                        <div class="stagger-1 info-block info-block-border-blue">
+                    <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 28px;">
+                        <div class="stagger-1 info-block info-block-border-blue" style="margin-bottom: 0;">
                             <span style="font-size: 24px; display: block; margin-bottom: 8px;">🧠</span>
                             <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
-                                <strong>Inzicht in patronen.</strong> Het invullen van registraties helpt je om patronen te ontdekken. Door telkens stil te staan bij je gevoelens en omgeving, leer je je eigen valkuilen herkennen.
+                                <strong>Inzicht in patronen.</strong> We brengen in kaart waar je was, wie erbij waren en wat je dacht en voelde toen de trek toesloeg. Zo herken je je valkuilen sneller.
                             </p>
                         </div>
-                        <div class="stagger-2 info-block info-block-border-orange">
-                            <span style="font-size: 24px; display: block; margin-bottom: 8px;">📊</span>
-                            <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
-                                <strong>Trek en Gedrag.</strong> We brengen zo in kaart wat je aan het doen was, wie erbij waren en wat je op dat moment dacht en voelde toen de trek toesloeg.
-                            </p>
-                        </div>
-                        <div class="stagger-3 info-block info-block-border-green">
+                        <div class="stagger-2 info-block info-block-border-green" style="margin-bottom: 0;">
                             <span style="font-size: 24px; display: block; margin-bottom: 8px;">🛡️</span>
                             <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
                                 <strong>Helpend gedrag.</strong> Bovenal ontdek je gaandeweg welk alternatief gedrag voor jóu het beste werkt op moeilijke momenten.
@@ -753,7 +747,7 @@ window.renderFormulier = function(editData = null) {
                         </div>
                     </div>
 
-                    <div class="stagger-4 button-group" style="display: flex; justify-content: flex-end;">
+                    <div class="stagger-3 button-group" style="display: flex; justify-content: flex-end;">
                         <button type="button" class="btn-primary" onclick="showRegStep(1)">Start met invullen &rarr;</button>
                     </div>
                 </div>
@@ -1057,19 +1051,24 @@ window.renderFormulier = function(editData = null) {
                 </div>
             </section>
             
-            <!-- STAP 5: SUCCES & AFSLUITING (Zonder animatie voor direct zicht) -->
-            <section class="wizard-step" id="reg-step-5" style="display: none;">
-                <div style="max-width: 700px; margin: 0 auto; padding: 20px; font-family: inherit; text-align: center; margin-top: 40px;">
-                    <div style="font-size: 64px; margin-bottom: 16px;">🏆</div>
-                    <h2 style="font-size: 28px; font-weight: 800; color: #1e293b; margin-bottom: 12px;">Goed dat je het hebt geregistreerd!</h2>
-                    <p style="font-size: 16px; color: #475569; line-height: 1.6; margin-bottom: 32px; max-width: 400px; margin-left: auto; margin-right: auto;">
-                        Je registratie is succesvol opgeslagen. Elk moment dat je vastlegt, helpt je om patronen beter te begrijpen en sterker te staan in je herstel.
-                    </p>
-                    <div>
-                        <button type="button" class="btn-primary" style="background: #2563eb; width: auto; min-width: 200px;" onclick="renderCatalogus()">Terug naar overzicht</button>
-                    </div>
-                </div>
-            </section>
+            <!-- STAP 5: SUCCES & AFSLUITING -->
+<section class="wizard-step" id="reg-step-5" style="display: none;">
+    <div style="max-width: 700px; margin: 0 auto; padding: 20px; font-family: inherit; text-align: center; margin-top: 40px;">
+        <div style="font-size: 64px; margin-bottom: 16px;">🏆</div>
+        <h2 style="font-size: 28px; font-weight: 800; color: #1e293b; margin-bottom: 12px;">Goed dat je het hebt geregistreerd!</h2>
+        <p style="font-size: 16px; color: #475569; line-height: 1.6; margin-bottom: 28px; max-width: 400px; margin-left: auto; margin-right: auto;">
+            Je registratie is opgeslagen. In je profiel zie je direct hoe je patronen en voortgang zich ontwikkelen.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 12px; max-width: 300px; margin: 0 auto;">
+            <button type="button" style="background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 15px;" onclick="window.openProfielTab && window.openProfielTab()">
+                👤 Bekijk voortgang in mijn profiel
+            </button>
+            <button type="button" class="btn-primary" style="background: #2563eb; width: 100%;" onclick="renderCatalogus()">
+                Terug naar overzicht
+            </button>
+        </div>
+    </div>
+</section>
 
         </div>
     `;
@@ -1689,7 +1688,7 @@ window.renderExtraSubFields = function(id, type) {
         container.innerHTML = `
             <div style="display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 8px;">
                 <select class="form-input extra-sub-coc-wat" style="border-radius: 8px; padding: 8px;">
-                    <option value="Snuifcocaïne">Snuifcocaïne</option>
+                    <option value="Cocaïne">Cocaïne</option>
                     <option value="Crack / Basecoke">Crack / Basecoke</option>
                 </select>
             </div>

@@ -5,6 +5,31 @@ let selectedTop3 = [];
 let draggedIndex = null;
 let onCompleteCallback = null;
 
+function navigateToProfile() {
+    if (typeof window.openProfielTab === 'function') {
+        window.openProfielTab();
+        return;
+    }
+
+    let profielNavBtn = document.querySelector(
+        '#nav-profiel, [data-tab="profiel"], [data-page="profiel"], [data-view="profiel"]'
+    );
+
+    if (!profielNavBtn) {
+        const candidates = document.querySelectorAll('nav button, nav a, nav div, .bottom-nav *, .nav-item');
+        for (const el of candidates) {
+            if (el.textContent && el.textContent.trim().toLowerCase() === 'profiel') {
+                profielNavBtn = el.closest('button, a, .nav-item') || el;
+                break;
+            }
+        }
+    }
+
+    if (profielNavBtn) {
+        profielNavBtn.click();
+    }
+}
+
 // Laadt automatisch de CSS uit dezelfde map als dit JS-bestand
 function loadCSS() {
     const cssUrl = new URL('./redenen-voor-verandering.css', import.meta.url).href;
@@ -185,25 +210,19 @@ export function renderRedenenModule(onComplete) {
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 32px;">
-                        <div class="stagger-1 info-block" style="border-left-color: #3b82f6;">
-                            <span style="font-size: 24px; display: block; margin-bottom: 8px;">🔥</span>
-                            <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
-                                <strong>Waarom veranderen?</strong> Voordat je actief aan de slag gaat met veranderen, is het belangrijk om voor jezelf helder te hebben waarom je dit wilt.
-                            </p>
-                        </div>
-                        <div class="stagger-2 info-block" style="border-left-color: #f59e0b;">
-                            <span style="font-size: 24px; display: block; margin-bottom: 8px;">⚖️</span>
-                            <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
-                                <strong>De balans opmaken.</strong> In deze module wegen we de voor- en nadelen van het ${term.werkwoord} tegen elkaar af. Wat kost het je nu? En wat levert het op als je je gedrag aanpast?
-                            </p>
-                        </div>
-                        <div class="stagger-3 info-block" style="border-left-color: #10b981;">
-                            <span style="font-size: 24px; display: block; margin-bottom: 8px;">🧱</span>
-                            <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
-                                <strong>Een sterk fundament.</strong> Door dit op een rijtje te zetten en je persoonlijke Top 3 te kiezen, creëer je een krachtig anker voor de moeilijke momenten.
-                            </p>
-                        </div>
-                    </div>
+    <div class="stagger-1 info-block" style="border-left-color: #f59e0b; margin-bottom: 0;">
+        <span style="font-size: 24px; display: block; margin-bottom: 8px;">⚖️</span>
+        <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
+            <strong>De balans opmaken.</strong> Helder hebben waarom je wilt veranderen helpt enorm. We zetten de nadelen van het ${term.werkwoord} en de voordelen van verandering op een rij.
+        </p>
+    </div>
+    <div class="stagger-2 info-block" style="border-left-color: #10b981; margin-bottom: 0;">
+        <span style="font-size: 24px; display: block; margin-bottom: 8px;">🧱</span>
+        <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
+            <strong>Een sterk fundament.</strong> Daarna kies je jouw persoonlijke Top 3. Zo creëer je een krachtig anker voor de moeilijke momenten.
+        </p>
+    </div>
+</div>
 
                     <div class="stagger-4 button-group" style="display: flex; justify-content: flex-end;">
                         <button type="button" class="btn-primary next-step" data-next="step-1" style="background-color: #2563eb; color: white; border: none; padding: 12px 28px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 15px;">Start de module &rarr;</button>
@@ -239,7 +258,7 @@ export function renderRedenenModule(onComplete) {
                         <button class="btn-more" id="btn-more-nadelen-kt">+ Meer voorbeelden...</button>
 
                         <div class="custom-input-wrapper">
-                            <input type="text" id="input-nadelen-kt" placeholder="+ Voeg eigen nadeel toe...">
+                            <input type="text" id="input-nadelen-kt" placeholder="+ Eigen nadeel">
                             <button class="btn-add" data-input="input-nadelen-kt" data-target="nadelen-kt">Toevoegen</button>
                         </div>
                     </div>
@@ -263,7 +282,7 @@ export function renderRedenenModule(onComplete) {
                         <button class="btn-more" id="btn-more-nadelen-lt">+ Meer voorbeelden...</button>
 
                         <div class="custom-input-wrapper">
-                            <input type="text" id="input-nadelen-lt" placeholder="+ Voeg eigen nadeel toe...">
+                            <input type="text" id="input-nadelen-lt" placeholder="+ Eigen nadeel">
                             <button class="btn-add" data-input="input-nadelen-lt" data-target="nadelen-lt">Toevoegen</button>
                         </div>
                     </div>
@@ -303,7 +322,7 @@ export function renderRedenenModule(onComplete) {
                         <button class="btn-more" id="btn-more-voordelen-kt">+ Meer voorbeelden...</button>
 
                         <div class="custom-input-wrapper">
-                            <input type="text" id="input-voordelen-kt" placeholder="+ Voeg eigen voordeel toe...">
+                            <input type="text" id="input-voordelen-kt" placeholder="+ Eigen voordeel">
                             <button class="btn-add" data-input="input-voordelen-kt" data-target="voordelen-kt">Toevoegen</button>
                         </div>
                     </div>
@@ -327,7 +346,7 @@ export function renderRedenenModule(onComplete) {
                         <button class="btn-more" id="btn-more-voordelen-lt">+ Meer voorbeelden...</button>
 
                         <div class="custom-input-wrapper">
-                            <input type="text" id="input-voordelen-lt" placeholder="+ Voeg eigen voordeel toe...">
+                            <input type="text" id="input-voordelen-lt" placeholder="+ Eigen voordeel">
                             <button class="btn-add" data-input="input-voordelen-lt" data-target="voordelen-lt">Toevoegen</button>
                         </div>
                     </div>
@@ -389,12 +408,17 @@ export function renderRedenenModule(onComplete) {
                 <div style="max-width: 600px; margin: 40px auto; padding: 32px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
                     <div style="font-size: 48px; margin-bottom: 16px;">🔥</div>
                     <h2 style="font-size: 24px; color: #1e293b; margin-bottom: 12px;">Module Afgerond!</h2>
-                    <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 32px;">
+                    <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 28px;">
                         Geweldig! Je hebt je belangrijkste redenen om te veranderen op een rijtje gezet. Jouw persoonlijke Top 3 is opgeslagen in je profiel. Dit fundament gaat je enorm helpen op de momenten dat je het lastig hebt.
                     </p>
-                    <button type="button" id="btn-back-dashboard" class="btn-primary" style="background-color: #2563eb; color: white; border: none; padding: 12px 28px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 15px;">
-                        Terug naar overzicht
-                    </button>
+                    <div style="display: flex; flex-direction: column; gap: 12px; max-width: 300px; margin: 0 auto;">
+                        <button type="button" id="btn-go-profile-redenen" style="background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 15px;">
+                            👤 Bekijk Top 3 in mijn profiel
+                        </button>
+                        <button type="button" id="btn-back-dashboard" class="btn-primary" style="background-color: #2563eb; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 15px;">
+                            Terug naar overzicht
+                        </button>
+                    </div>
                 </div>
             </section>
         </div>
@@ -543,6 +567,13 @@ document.addEventListener('click', (e) => {
 
         triggerConfetti();
         showStep('step-4'); 
+    }
+
+    if (e.target.closest('#btn-go-profile-redenen')) {
+        if (onCompleteCallback) {
+            onCompleteCallback(selectedTop3);
+        }
+        navigateToProfile();
     }
 
     if (e.target.id === 'btn-back-dashboard') {
