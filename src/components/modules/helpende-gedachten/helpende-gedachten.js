@@ -10,7 +10,6 @@ function loadCSS() {
     }
 }
 
-// --- FUNCTIE VOOR CONFETTI ANIMATIE ---
 function triggerConfetti(onFinish) {
     const canvas = document.createElement('canvas');
     canvas.style.position = 'fixed';
@@ -35,7 +34,7 @@ function triggerConfetti(onFinish) {
             y: Math.random() * canvas.height - canvas.height,
             size: Math.random() * 9 + 4,
             color: colors[Math.floor(Math.random() * colors.length)],
-            speedY: Math.random() * 5 + 5, 
+            speedY: Math.random() * 5 + 5,
             speedX: Math.random() * 6 - 3,
             rotation: Math.random() * 360,
             rotationSpeed: Math.random() * 12 - 6
@@ -79,20 +78,21 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
     if (!container) return;
 
     let isExtraRisicoOpen = false;
+    let activeKoppelIndex = 0;
 
     const actiefTraject = localStorage.getItem('actieveVerslaving') || 'alcohol';
     const storageKey = `arminius_module_helpende_gedachten_data_${actiefTraject}`;
     const savedDataStr = localStorage.getItem(storageKey);
-    
+
     let savedRisicogedachten = [];
-    let gekoppeldeGedachten = {}; 
+    let gekoppeldeGedachten = {};
 
     if (savedDataStr) {
         try {
             const savedData = JSON.parse(savedDataStr);
             savedRisicogedachten = savedData.risicogedachten || [];
             gekoppeldeGedachten = savedData.gekoppeldeGedachten || {};
-        } catch(e) {}
+        } catch (e) {}
     }
 
     const standaardRisico = [
@@ -128,13 +128,92 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
     const allPredefinedRisico = [...standaardRisico, ...extraRisico].map(i => i.text);
 
     function escapeHtml(str) {
-        return str.replace(/[&<>'"]/g, 
+        return String(str || '').replace(/[&<>'"]/g,
             tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
         );
     }
 
     container.innerHTML = `
         <div style="padding: 20px;">
+            <style>
+                .helpend-container .custom-helpend-input,
+                .helpend-container .custom-risico-input {
+                    font-family: 'Nunito', 'Inter', system-ui, sans-serif !important;
+                    font-size: 15.5px !important;
+                    font-weight: 600 !important;
+                    color: #0f172a !important;
+                    background-color: #ffffff !important;
+                }
+                .helpend-container .custom-helpend-input {
+                    width: 100% !important;
+                    box-sizing: border-box !important;
+                    min-height: 92px !important;
+                    padding: 12px 14px !important;
+                    border: 1.5px solid #cbd5e1 !important;
+                    border-radius: 12px !important;
+                    line-height: 1.5 !important;
+                }
+                .helpend-container .custom-helpend-input:focus {
+                    outline: none !important;
+                    border-color: #10b981 !important;
+                    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16) !important;
+                }
+                .hg-focus-nav {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 8px;
+                    margin-bottom: 14px;
+                    padding: 10px 12px;
+                    background: #f8fafc;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 12px;
+                }
+                .hg-focus-pills {
+                    display: flex;
+                    gap: 6px;
+                    flex-wrap: wrap;
+                }
+                .hg-step-dot {
+                    width: 28px;
+                    height: 28px;
+                    border-radius: 999px;
+                    border: 1.5px solid #cbd5e1;
+                    background: #ffffff;
+                    color: #475569;
+                    font-size: 12px;
+                    font-weight: 800;
+                    cursor: pointer;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+                .hg-step-dot.active {
+                    border-color: #2563eb;
+                    background: #2563eb;
+                    color: #ffffff;
+                }
+                .hg-step-dot.done:not(.active) {
+                    border-color: #10b981;
+                    background: #ecfdf5;
+                    color: #047857;
+                }
+                .hg-mini-btn {
+                    padding: 7px 12px;
+                    border-radius: 8px;
+                    border: 1px solid #cbd5e1;
+                    background: #ffffff;
+                    color: #1e293b;
+                    font-size: 13px;
+                    font-weight: 700;
+                    cursor: pointer;
+                }
+                .hg-mini-btn:disabled {
+                    opacity: 0.4;
+                    cursor: not-allowed;
+                }
+            </style>
+
             <div class="progress-bar-container" style="background: #e2e8f0; height: 6px; border-radius: 3px; margin-bottom: 24px; overflow: hidden; max-width: 700px; margin-left: auto; margin-right: auto;">
                 <div class="progress-bar" id="helpend-progress-bar" style="width: 33%; background: #2563eb; height: 100%; transition: width 0.4s ease-out;"></div>
             </div>
@@ -143,22 +222,22 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
                 
                 <!-- STAP 0: INTRODUCTIE -->
                 <section class="wizard-step active" id="help-step-intro" style="display: block;">
-                    <div style="margin-bottom: 32px;">
+                    <div style="margin-bottom: 28px;">
                         <span style="font-size: 14px; font-weight: 600; color: #2563eb; text-transform: uppercase; letter-spacing: 0.5px;">Module Introductie</span>
                         <h2 style="font-size: 24px; color: #1e293b; margin-top: 4px;">Helpende Gedachten</h2>
                     </div>
 
                     <div class="stagger-1 info-block info-block-border-blue">
-                        <span style="font-size: 24px; display: block; margin-bottom: 8px;">😈</span>
+                        <span style="font-size: 24px; display: block; margin-bottom: 8px;">💭</span>
                         <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
-                            Tijdens een moeilijk moment probeert je brein je vaak met allerlei <strong>smoesjes</strong> of <strong>risicogedachten</strong> over te halen om toch toe te geven. ("Ach, eentje kan wel" of "Ik heb het nu wel verdiend").
+                            Op lastige momenten komen er soms smoesjes of risicogedachten op, zoals <em>"Eén keer kan geen kwaad"</em> of <em>"Dit heb ik nu verdiend"</em>.
                         </p>
                     </div>
 
                     <div class="stagger-2 info-block info-block-border-blue">
                         <span style="font-size: 24px; display: block; margin-bottom: 8px;">🛡️</span>
                         <p style="margin: 0; font-size: 15px; color: #334155; line-height: 1.6;">
-                            In deze module schrijven we jouw meest hardnekkige valkuilen op, en koppelen we daar direct een nuchter <strong>tegengif</strong> (een helpende gedachte) aan. Zo train je je brein om direct een gezond antwoord klaar te hebben.
+                            Je kiest eerst een paar herkenbare valkuilen en koppelt daar rustig, één voor één, een helpende gedachte aan.
                         </p>
                     </div>
 
@@ -169,52 +248,44 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
 
                 <!-- STAP 1: RISICOGEDACHTEN SELECTEREN -->
                 <section class="wizard-step" id="help-step-1" style="display: none;">
-                    <div class="stagger-1" style="margin-bottom: 24px;">
-                        <span class="step-indicator" style="font-size: 14px; font-weight: 600; color: #ef4444; text-transform: uppercase; letter-spacing: 0.5px;">Stap 1 van 2</span>
-                        <h2 style="font-size: 24px; color: #1e293b; margin-top: 4px;">Mijn Valkuilen & Smoesjes</h2>
-                        <p style="font-size: 15px; color: #475569; margin-top: 6px;">Welke risicogedachten of smoesjes gebruikt jouw brein het vaakst om je over te halen?</p>
+                    <div class="stagger-1" style="margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span class="step-indicator" style="font-size: 14px; font-weight: 600; color: #ef4444; text-transform: uppercase; letter-spacing: 0.5px;">Stap 1 van 2</span>
+                            <span id="hg-selected-counter" style="font-size: 13px; font-weight: 700; color: #475569; background: #f1f5f9; padding: 4px 10px; border-radius: 999px;">0 gekozen</span>
+                        </div>
+                        <h2 style="font-size: 24px; color: #1e293b; margin-top: 4px;">Mijn Valkuilen</h2>
+                        <p style="font-size: 15px; color: #475569; margin-top: 6px;">Kies de gedachten die bij jou het meest opspelen.</p>
                     </div>
 
                     <div class="stagger-2 info-block info-block-border-red">
-                        <h3 style="font-size: 16px; color: #dc2626; margin-top: 0; margin-bottom: 16px;">⚠️ Veelvoorkomende Risicogedachten</h3>
-                        
-                        <div class="helpend-chip-group" id="risico-standaard-lijst">
-                            <!-- Dynamisch ingevuld via JS -->
-                        </div>
+                        <div class="helpend-chip-group" id="risico-standaard-lijst"></div>
+                        <div class="helpend-chip-group" id="extra-risico-box" style="display: none;"></div>
 
-                        <div class="helpend-chip-group" id="extra-risico-box" style="display: none;">
-                            <!-- Dynamisch ingevuld via JS -->
-                        </div>
-                        
                         <button type="button" class="btn-toggle-extra" id="toggle-extra-risico">+ Meer voorbeelden...</button>
 
-                        <div class="helpend-chip-group" id="risico-custom-lijst">
-                            <!-- Dynamisch ingevuld via JS -->
-                        </div>
+                        <div class="helpend-chip-group" id="risico-custom-lijst"></div>
 
                         <div class="custom-input-wrapper">
-                            <input type="text" id="custom-risico-input" class="custom-risico-input" placeholder="+ Voeg eigen risicogedachte toe..." />
+                            <input type="text" id="custom-risico-input" class="custom-risico-input" placeholder="+ Eigen gedachte toevoegen..." />
                             <button type="button" id="add-custom-risico-btn" class="btn-add-custom">Toevoegen</button>
                         </div>
                     </div>
 
                     <div class="stagger-3 button-group" style="display: flex; justify-content: space-between;">
                         <button type="button" class="btn-secondary prev-step" data-prev="help-step-intro" style="background-color: #64748b; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">&larr; Vorige</button>
-                        <button type="button" class="btn-primary" id="btn-to-step2" style="background-color: #2563eb; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">Volgende: Het Tegengif &rarr;</button>
+                        <button type="button" class="btn-primary" id="btn-to-step2" style="background-color: #2563eb; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">Volgende: Helpende gedachte &rarr;</button>
                     </div>
                 </section>
 
-                <!-- STAP 2: KOPPELEN AAN TEGENGIF -->
+                <!-- STAP 2: ÉÉN VALKUIL TEGELIJK UITWERKEN -->
                 <section class="wizard-step" id="help-step-2" style="display: none;">
-                    <div class="stagger-1" style="margin-bottom: 24px;">
+                    <div class="stagger-1" style="margin-bottom: 18px;">
                         <span class="step-indicator" style="font-size: 14px; font-weight: 600; color: #10b981; text-transform: uppercase; letter-spacing: 0.5px;">Stap 2 van 2</span>
-                        <h2 style="font-size: 24px; color: #1e293b; margin-top: 4px;">Het Tegengif Koppel-schema</h2>
-                        <p style="font-size: 15px; color: #475569; margin-top: 6px;">Selecteer of bedenk voor elke valkuil direct een krachtige, helpende tegenreactie.</p>
+                        <h2 style="font-size: 24px; color: #1e293b; margin-top: 4px;">Helpende gedachte kiezen</h2>
+                        <p style="font-size: 15px; color: #475569; margin-top: 6px;">Neem de tijd voor één gedachte per keer.</p>
                     </div>
 
-                    <div class="stagger-2" id="koppel-lijst">
-                        <!-- Dynamisch ingevuld via JS op basis van selecties in stap 1 -->
-                    </div>
+                    <div class="stagger-2" id="koppel-lijst"></div>
 
                     <div class="stagger-3 button-group" style="display: flex; justify-content: space-between; margin-top: 24px;">
                         <button type="button" class="btn-secondary prev-step" data-prev="help-step-1" style="background-color: #64748b; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">&larr; Vorige</button>
@@ -226,10 +297,10 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
                 <section class="wizard-step" id="help-step-3" style="display: none;">
                     <div style="max-width: 600px; margin: 40px auto; padding: 32px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
                         <div class="stagger-1">
-                            <div style="font-size: 64px; margin-bottom: 16px;">🛡️</div>
+                            <div style="font-size: 64px; margin-bottom: 16px;">✨</div>
                             <h2 style="font-size: 24px; color: #1e293b; margin-bottom: 12px;">Module Afgerond!</h2>
                             <p style="font-size: 16px; color: #334155; line-height: 1.6; margin-bottom: 32px;">
-                                Goed gedaan! Jouw koppelingen zijn opgeslagen. Als je straks in een risicosituatie belandt, of de Noodkit opent, heb je nu direct een op maat gemaakt tegengif klaarstaan voor de smoesjes van je eigen brein.
+                                Je helpende gedachten zijn opgeslagen en staan voor je klaar wanneer je ze nodig hebt.
                             </p>
                         </div>
                         <div class="stagger-2">
@@ -246,38 +317,34 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
 
     const pageContainer = container.querySelector('.helpend-container');
 
-    // --- RENDERING VAN LIJSTEN ---
+    function updateCounter() {
+        const counterEl = pageContainer.querySelector('#hg-selected-counter');
+        if (counterEl) {
+            counterEl.textContent = `${savedRisicogedachten.length} gekozen`;
+        }
+    }
+
     function renderRisicoLijsten() {
         const customRisicoItems = savedRisicogedachten.filter(item => !allPredefinedRisico.includes(item));
-
-        // Alle GESELECTEERDE items (uit standaard én extra)
         const selectedPredefined = [
             ...standaardRisico.filter(item => savedRisicogedachten.includes(item.text)),
             ...extraRisico.filter(item => savedRisicogedachten.includes(item.text))
         ];
-
-        // Alle NIET-geselecteerde items uit de standaard lijst
         const unselectedStandaard = standaardRisico.filter(item => !savedRisicogedachten.includes(item.text));
-
-        // Alle NIET-geselecteerde items uit de extra lijst
         const unselectedExtra = extraRisico.filter(item => !savedRisicogedachten.includes(item.text));
 
-        // De altijd zichtbare lijst: Geselecteerde items (uit beide lijsten) + de overgebleven standaard items
         const visibleList = [...selectedPredefined, ...unselectedStandaard];
-        
-        // De verborgen lijst (Minder/Meer voorbeelden): Alleen de ongeselecteerde extra items
         const extraList = unselectedExtra;
 
-        // Render Standaard / Zichtbare Lijst
         const standaardLijstEl = pageContainer.querySelector('#risico-standaard-lijst');
         if (standaardLijstEl) {
             standaardLijstEl.innerHTML = visibleList.map(item => {
                 const isSelected = savedRisicogedachten.includes(item.text);
                 return `
-                    <button type="button" class="helpend-pill-btn predef-pill ${isSelected ? 'selected' : ''}" data-item="${item.text}">
+                    <button type="button" class="helpend-pill-btn predef-pill ${isSelected ? 'selected' : ''}" data-item="${escapeHtml(item.text)}">
                         <div class="helpend-btn-icon-wrapper">
                             <span>${item.icon}</span>
-                            <span>${item.text}</span>
+                            <span>${escapeHtml(item.text)}</span>
                         </div>
                         ${isSelected ? '<span class="helpend-checkmark">✓</span>' : ''}
                     </button>
@@ -285,16 +352,15 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
             }).join('');
         }
 
-        // Render Extra / Verborgen Lijst
         const extraLijstEl = pageContainer.querySelector('#extra-risico-box');
         if (extraLijstEl) {
             extraLijstEl.innerHTML = extraList.map(item => {
                 const isSelected = savedRisicogedachten.includes(item.text);
                 return `
-                    <button type="button" class="helpend-pill-btn predef-pill ${isSelected ? 'selected' : ''}" data-item="${item.text}">
+                    <button type="button" class="helpend-pill-btn predef-pill ${isSelected ? 'selected' : ''}" data-item="${escapeHtml(item.text)}">
                         <div class="helpend-btn-icon-wrapper">
                             <span>${item.icon}</span>
-                            <span>${item.text}</span>
+                            <span>${escapeHtml(item.text)}</span>
                         </div>
                         ${isSelected ? '<span class="helpend-checkmark">✓</span>' : ''}
                     </button>
@@ -302,17 +368,15 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
             }).join('');
         }
 
-        // Als er geen extra ongeselecteerde items meer over zijn, verberg de toggle knop
         const toggleBtn = pageContainer.querySelector('#toggle-extra-risico');
         if (toggleBtn) {
             toggleBtn.style.display = extraList.length === 0 ? 'none' : 'inline-block';
         }
 
-        // Render Custom Lijst
         const customLijstEl = pageContainer.querySelector('#risico-custom-lijst');
         if (customLijstEl) {
             customLijstEl.innerHTML = customRisicoItems.map(item => `
-                <button type="button" class="helpend-pill-btn custom-pill selected" data-item="${item}" title="Klik om te verwijderen">
+                <button type="button" class="helpend-pill-btn custom-pill selected" data-item="${escapeHtml(item)}" title="Klik om te verwijderen">
                     <div class="helpend-btn-icon-wrapper">
                         <span>✏️</span>
                         <span>${escapeHtml(item)}</span>
@@ -321,44 +385,69 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
                 </button>
             `).join('');
         }
+
+        updateCounter();
     }
 
     function renderKoppelLijst() {
         const koppelEl = pageContainer.querySelector('#koppel-lijst');
         if (!koppelEl) return;
 
-        let koppelHtml = '';
-        savedRisicogedachten.forEach(risico => {
-            const currentHelpend = gekoppeldeGedachten[risico] || '';
-            koppelHtml += `
-                <div class="koppel-card">
-                    <div class="risico-banner">
-                        <span>⚠️</span>
-                        <span>${escapeHtml(risico)}</span>
-                    </div>
+        if (savedRisicogedachten.length === 0) {
+            koppelEl.innerHTML = '';
+            validateKoppelingen();
+            return;
+        }
 
-                    <div class="tegen-sectie">
-                        <label class="tegen-label">Jouw helpende gedachte:</label>
-                        
-                        <select class="helpend-template-picker" data-risico="${escapeHtml(risico)}">
-                            <option value="">💡 Kies een voorbeeld ter inspiratie...</option>
-                            ${standaardHelpend.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('')}
-                        </select>
+        if (activeKoppelIndex >= savedRisicogedachten.length) {
+            activeKoppelIndex = savedRisicogedachten.length - 1;
+        }
+        if (activeKoppelIndex < 0) activeKoppelIndex = 0;
 
-                        <div class="custom-helpend-wrapper" data-risico="${escapeHtml(risico)}">
-                            <textarea class="custom-helpend-input" data-risico="${escapeHtml(risico)}" placeholder="Typ of kies hierboven jouw nuchtere, helpende gedachte...">${currentHelpend}</textarea>
-                            
-                            <div class="save-controls">
-                                <span class="save-status" data-risico="${escapeHtml(risico)}">✓ Opgeslagen</span>
-                                <button type="button" class="btn-save-custom" data-risico="${escapeHtml(risico)}">Bevestigen</button>
-                            </div>
+        const risico = savedRisicogedachten[activeKoppelIndex];
+        const currentHelpend = gekoppeldeGedachten[risico] || '';
+
+        const dotsHTML = savedRisicogedachten.map((r, idx) => {
+            const isDone = Boolean(gekoppeldeGedachten[r] && gekoppeldeGedachten[r].trim());
+            const cls = idx === activeKoppelIndex ? 'active' : (isDone ? 'done' : '');
+            return `<button type="button" class="hg-step-dot ${cls}" data-idx="${idx}" title="Gedachte ${idx + 1}">${idx + 1}</button>`;
+        }).join('');
+
+        koppelEl.innerHTML = `
+            <div class="hg-focus-nav">
+                <div class="hg-focus-pills">${dotsHTML}</div>
+                <div style="display: flex; gap: 6px;">
+                    <button type="button" class="hg-mini-btn" id="hg-prev-item" ${activeKoppelIndex === 0 ? 'disabled' : ''}>&larr;</button>
+                    <button type="button" class="hg-mini-btn" id="hg-next-item" ${activeKoppelIndex === savedRisicogedachten.length - 1 ? 'disabled' : ''}>&rarr;</button>
+                </div>
+            </div>
+
+            <div class="koppel-card">
+                <div class="risico-banner">
+                    <span>⚠️</span>
+                    <span>${escapeHtml(risico)}</span>
+                </div>
+
+                <div class="tegen-sectie">
+                    <label class="tegen-label">Jouw helpende gedachte (${activeKoppelIndex + 1} van ${savedRisicogedachten.length}):</label>
+
+                    <select class="helpend-template-picker" data-risico="${escapeHtml(risico)}" style="margin-bottom: 10px;">
+                        <option value="">💡 Kies een voorbeeld ter inspiratie...</option>
+                        ${standaardHelpend.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('')}
+                    </select>
+
+                    <div class="custom-helpend-wrapper" data-risico="${escapeHtml(risico)}">
+                        <textarea class="custom-helpend-input" data-risico="${escapeHtml(risico)}" placeholder="Typ of kies hierboven een helpende gedachte...">${escapeHtml(currentHelpend)}</textarea>
+
+                        <div class="save-controls">
+                            <span class="save-status" data-risico="${escapeHtml(risico)}">✓ Opgeslagen</span>
+                            <button type="button" class="btn-save-custom" data-risico="${escapeHtml(risico)}">Bevestigen</button>
                         </div>
                     </div>
                 </div>
-            `;
-        });
+            </div>
+        `;
 
-        koppelEl.innerHTML = koppelHtml;
         validateKoppelingen();
     }
 
@@ -367,18 +456,15 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
         const finishBtn = pageContainer.querySelector('#finish-module-btn');
         if (finishBtn) {
             finishBtn.disabled = !isValid;
-            finishBtn.style.opacity = isValid ? '1' : '0.5';
+            finishBtn.style.opacity = isValid ? '1' : '0.4';
             finishBtn.style.cursor = isValid ? 'pointer' : 'not-allowed';
         }
     }
 
-    // Initial render van de lijsten
     renderRisicoLijsten();
 
-    // --- EVENT DELEGATION LOGICA ---
     if (pageContainer) {
         pageContainer.addEventListener('click', (e) => {
-            // Navigatie
             const nextBtn = e.target.closest('.next-step');
             if (nextBtn) {
                 showStep(nextBtn.getAttribute('data-next'));
@@ -390,7 +476,6 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
                 return;
             }
 
-            // Stap 1: Extra voorbeelden tonen/verbergen
             const toggleExtraBtn = e.target.closest('#toggle-extra-risico');
             if (toggleExtraBtn) {
                 isExtraRisicoOpen = !isExtraRisicoOpen;
@@ -402,14 +487,13 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
                 return;
             }
 
-            // Stap 1: Risico chip klikken (pre-defined en custom)
             const risicoChip = e.target.closest('.helpend-pill-btn');
             if (risicoChip) {
                 const item = risicoChip.getAttribute('data-item');
                 const idx = savedRisicogedachten.indexOf(item);
                 if (idx > -1) {
                     savedRisicogedachten.splice(idx, 1);
-                    delete gekoppeldeGedachten[item]; 
+                    delete gekoppeldeGedachten[item];
                 } else {
                     savedRisicogedachten.push(item);
                 }
@@ -417,7 +501,6 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
                 return;
             }
 
-            // Stap 1: Custom risico toevoegen
             const addCustomBtn = e.target.closest('#add-custom-risico-btn');
             if (addCustomBtn) {
                 const inputEl = pageContainer.querySelector('#custom-risico-input');
@@ -430,39 +513,63 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
                 return;
             }
 
-            // Validatie & Transitie naar Stap 2
             const btnToStep2 = e.target.closest('#btn-to-step2');
             if (btnToStep2) {
                 if (savedRisicogedachten.length === 0) {
-                    alert("Selecteer eerst minimaal één risicogedachte om uit te dagen.");
+                    alert("Selecteer eerst minimaal één gedachte.");
                     return;
                 }
+                activeKoppelIndex = 0;
                 renderKoppelLijst();
                 showStep('help-step-2');
                 return;
             }
 
-            // Stap 2: Handmatig opslaan knop
-            const saveCustomBtn = e.target.closest('.btn-save-custom');
-            if (saveCustomBtn) {
-                const risico = saveCustomBtn.getAttribute('data-risico');
-                const textarea = pageContainer.querySelector(`.custom-helpend-input[data-risico="${risico}"]`);
-                const statusText = pageContainer.querySelector(`.save-status[data-risico="${risico}"]`);
-                
-                gekoppeldeGedachten[risico] = textarea.value.trim();
-                validateKoppelingen();
-
-                statusText.style.opacity = '1';
-                setTimeout(() => {
-                    statusText.style.opacity = '0';
-                }, 2000);
+            const dotBtn = e.target.closest('.hg-step-dot');
+            if (dotBtn) {
+                activeKoppelIndex = parseInt(dotBtn.getAttribute('data-idx'), 10) || 0;
+                renderKoppelLijst();
                 return;
             }
 
-            // Afronden
+            if (e.target.closest('#hg-prev-item')) {
+                if (activeKoppelIndex > 0) {
+                    activeKoppelIndex--;
+                    renderKoppelLijst();
+                }
+                return;
+            }
+
+            if (e.target.closest('#hg-next-item')) {
+                if (activeKoppelIndex < savedRisicogedachten.length - 1) {
+                    activeKoppelIndex++;
+                    renderKoppelLijst();
+                }
+                return;
+            }
+
+            const saveCustomBtn = e.target.closest('.btn-save-custom');
+            if (saveCustomBtn) {
+                const risico = saveCustomBtn.getAttribute('data-risico');
+                const textarea = pageContainer.querySelector('.custom-helpend-input');
+                const statusText = pageContainer.querySelector('.save-status');
+
+                gekoppeldeGedachten[risico] = textarea ? textarea.value.trim() : '';
+                validateKoppelingen();
+                renderKoppelLijst();
+
+                const updatedStatus = pageContainer.querySelector('.save-status');
+                if (updatedStatus) {
+                    updatedStatus.style.opacity = '1';
+                    setTimeout(() => {
+                        updatedStatus.style.opacity = '0';
+                    }, 1800);
+                }
+                return;
+            }
+
             const finishBtn = e.target.closest('#finish-module-btn');
             if (finishBtn && !finishBtn.disabled) {
-                // Schone koppelingen maken voor het opslaan
                 const schoneKoppelingen = {};
                 savedRisicogedachten.forEach(r => {
                     if (gekoppeldeGedachten[r]) {
@@ -475,13 +582,12 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
                     gekoppeldeGedachten: schoneKoppelingen
                 };
                 localStorage.setItem(storageKey, JSON.stringify(dataToSave));
-                
+
                 triggerConfetti();
                 showStep('help-step-3');
                 return;
             }
 
-            // Terug naar Dashboard
             const dashBtn = e.target.closest('#btn-back-dashboard-final');
             if (dashBtn) {
                 if (typeof onComplete === 'function') onComplete();
@@ -489,27 +595,25 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
             }
         });
 
-        // Event listener voor de dropdown
         pageContainer.addEventListener('change', (e) => {
             if (e.target.classList.contains('helpend-template-picker')) {
                 const risico = e.target.getAttribute('data-risico');
                 const val = e.target.value;
-                const textarea = pageContainer.querySelector(`.custom-helpend-input[data-risico="${risico}"]`);
+                const textarea = pageContainer.querySelector('.custom-helpend-input');
 
                 if (val !== "") {
-                    textarea.value = val; 
+                    if (textarea) textarea.value = val;
                     gekoppeldeGedachten[risico] = val;
                     validateKoppelingen();
-                    e.target.value = ""; 
+                    e.target.value = "";
                 }
             }
         });
 
-        // Event listener voor tekst typen in de koppel-vakken
         pageContainer.addEventListener('input', (e) => {
             if (e.target.classList.contains('custom-helpend-input')) {
                 const risico = e.target.getAttribute('data-risico');
-                gekoppeldeGedachten[risico] = e.target.value.trim();
+                gekoppeldeGedachten[risico] = e.target.value;
                 validateKoppelingen();
             }
         });
@@ -517,23 +621,22 @@ export function renderHelpendeGedachtenModule(containerElement, onComplete) {
 
     function showStep(stepId) {
         window.scrollTo(0, 0);
-        
+
         const steps = container.querySelectorAll('.wizard-step');
         steps.forEach(step => {
             step.style.display = 'none';
             step.classList.remove('active');
         });
-        
+
         const targetStep = container.querySelector(`#${stepId}`);
         if (targetStep) {
             targetStep.style.display = 'block';
             targetStep.classList.add('active');
         }
 
-        // Progress bar updaten
         const progressBarContainer = container.querySelector('.progress-bar-container');
         const progressBar = container.querySelector('#helpend-progress-bar');
-        
+
         if (stepId === 'help-step-3') {
             if (progressBarContainer) progressBarContainer.style.display = 'none';
         } else {
