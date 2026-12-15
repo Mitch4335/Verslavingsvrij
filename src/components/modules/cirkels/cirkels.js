@@ -13,7 +13,7 @@ function loadCSS() {
 // Hulpfunctie om HTML-injecties te voorkomen
 function escapeHtml(str) {
     if (!str) return '';
-    return str.replace(/[&<>'"]/g, 
+    return String(str).replace(/[&<>'"]/g,
         tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
     );
 }
@@ -38,13 +38,13 @@ function triggerConfetti(onFinish) {
 
     for (let i = 0; i < 150; i++) {
         pieces.push({
-            x: canvas.width / 2, 
-            y: canvas.height / 2 + 50, 
+            x: canvas.width / 2,
+            y: canvas.height / 2 + 50,
             size: Math.random() * 8 + 6,
             color: colors[Math.floor(Math.random() * colors.length)],
             speedY: (Math.random() * -18) - 5,
-            speedX: (Math.random() * 24) - 12, 
-            gravity: 0.6, 
+            speedX: (Math.random() * 24) - 12,
+            gravity: 0.6,
             rotation: Math.random() * 360,
             rotationSpeed: Math.random() * 12 - 6
         });
@@ -56,13 +56,13 @@ function triggerConfetti(onFinish) {
         let activePieces = 0;
 
         pieces.forEach(p => {
-            p.speedY += p.gravity; 
+            p.speedY += p.gravity;
             p.y += p.speedY;
             p.x += p.speedX;
             p.rotation += p.rotationSpeed;
-            
+
             if (p.y < canvas.height) activePieces++;
-            
+
             ctx.save();
             ctx.translate(p.x, p.y);
             ctx.rotate((p.rotation * Math.PI) / 180);
@@ -93,9 +93,9 @@ export function renderCirkelsModule(containerElement, onComplete) {
 
     const actiefTraject = localStorage.getItem('actieveVerslaving') || 'alcohol';
     const lsKey = `arminius_module_cirkels_data_${actiefTraject}`;
-    
+
     let savedData = { binnen: [], midden: [], buiten: [] };
-    let currentStepIndex = 0; 
+    let currentStepIndex = 0;
     let isEditing = false;
 
     const storedStr = localStorage.getItem(lsKey);
@@ -111,6 +111,62 @@ export function renderCirkelsModule(containerElement, onComplete) {
 
     container.innerHTML = `
         <div style="padding: 20px;">
+            <style>
+                .cirkels-container .hulplijn-row {
+                    display: flex !important;
+                    flex-direction: row !important;
+                    align-items: center !important;
+                    gap: 8px !important;
+                    width: 100% !important;
+                }
+                .cirkels-container .cirkel-input {
+                    flex: 1 1 auto !important;
+                    width: auto !important;
+                    min-width: 0 !important;
+                    height: 46px !important;
+                    padding: 10px 14px !important;
+                    border: 1.5px solid #cbd5e1 !important;
+                    border-radius: 10px !important;
+                    font-family: 'Nunito', 'Inter', system-ui, sans-serif !important;
+                    font-size: 15.5px !important;
+                    font-weight: 600 !important;
+                    color: #0f172a !important;
+                    background-color: #ffffff !important;
+                    box-sizing: border-box !important;
+                    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+                }
+                .cirkels-container .cirkel-input:focus {
+                    outline: none !important;
+                    border-color: #2563eb !important;
+                    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
+                }
+                .cirkels-container .remove-person-btn {
+                    flex: 0 0 42px !important;
+                    width: 42px !important;
+                    min-width: 42px !important;
+                    max-width: 42px !important;
+                    height: 46px !important;
+                    padding: 0 !important;
+                    margin: 0 !important;
+                    border-radius: 10px !important;
+                    border: 1px solid #fecaca !important;
+                    background-color: #fef2f2 !important;
+                    color: #dc2626 !important;
+                    font-size: 14px !important;
+                    font-weight: 800 !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    cursor: pointer !important;
+                    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+                }
+                .cirkels-container .remove-person-btn:hover {
+                    background-color: #fee2e2 !important;
+                    border-color: #fca5a5 !important;
+                    color: #b91c1c !important;
+                }
+            </style>
+
             <div class="progress-bar-container" style="background: #e2e8f0; height: 6px; border-radius: 3px; margin-bottom: 24px; overflow: hidden; max-width: 700px; margin-left: auto; margin-right: auto;">
                 <div class="progress-bar" id="ci-progress-bar" style="width: 25%; background: #2563eb; height: 100%; transition: width 0.4s ease-out;"></div>
             </div>
@@ -154,7 +210,7 @@ export function renderCirkelsModule(containerElement, onComplete) {
                 
                 <label style="display: block; font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 16px;">Wie horen er in deze cirkel?</label>
                 
-                <div id="cirkel-inputs-container" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px;">
+                <div id="cirkel-inputs-container" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px;">
                     ${savedData[dataKey].map((person, index) => `
                         <div class="hulplijn-row">
                             <input type="text" class="cirkel-input input-${colorSuffix}" data-index="${index}" value="${escapeHtml(person)}" placeholder="${placeholder}" />
@@ -183,7 +239,6 @@ export function renderCirkelsModule(containerElement, onComplete) {
     function renderStep(preserveScroll = false) {
         const scrollY = window.scrollY;
 
-        // Bepaal zichtbaarheid header en progressie
         headerWrapper.style.display = (currentStepIndex === -1 || currentStepIndex === 4) ? 'none' : 'block';
         if (progressWrapper) {
             progressWrapper.style.display = (currentStepIndex === -1 || currentStepIndex === 4) ? 'none' : 'block';
@@ -199,7 +254,6 @@ export function renderCirkelsModule(containerElement, onComplete) {
         let html = '';
 
         if (currentStepIndex === -1) {
-            // DASHBOARD OVERZICHT
             html = `
                 <div class="stagger-1" style="text-align: center; margin-bottom: 32px;">
                     <div style="font-size: 48px; margin-bottom: 8px;">⭕</div>
@@ -209,19 +263,15 @@ export function renderCirkelsModule(containerElement, onComplete) {
 
                 <div class="stagger-2" style="background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; padding: 32px 20px; margin-bottom: 32px;">
                     <div class="cirkel-diagram">
-                        <!-- Buitenste Cirkel 3 (Grijs) -->
                         <div style="position: absolute; width: 100%; height: 100%; border: 3px solid #64748b; border-radius: 50%; opacity: 0.6;"></div>
                         <div style="position: absolute; bottom: 4%; color: #475569; font-weight: bold; font-size: 14px;">3</div>
                         
-                        <!-- Middelste Cirkel 2 (Blauw) -->
                         <div style="position: absolute; width: 75%; height: 75%; border: 3px solid #3b82f6; border-radius: 50%; opacity: 0.8;"></div>
                         <div style="position: absolute; bottom: 16%; color: #1d4ed8; font-weight: bold; font-size: 14px;">2</div>
 
-                        <!-- Binnenste Cirkel 1 (Groen) -->
                         <div style="position: absolute; width: 50%; height: 50%; border: 3px solid #10b981; border-radius: 50%; background: rgba(16, 185, 129, 0.1);"></div>
                         <div style="position: absolute; bottom: 28%; color: #047857; font-weight: bold; font-size: 14px;">1</div>
 
-                        <!-- Ik Cirkel (Wit/Klein) -->
                         <div style="position: absolute; width: 22%; height: 22%; background: #ffffff; border: 2px solid #cbd5e1; border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
                             <span style="color: #475569; font-weight: 800; font-size: 14px;">Ik</span>
                         </div>
@@ -284,7 +334,6 @@ export function renderCirkelsModule(containerElement, onComplete) {
             `;
         }
         else if (currentStepIndex === 0) {
-            // INTRODUCTIE
             headerTitle.textContent = "Cirkels van openheid";
             html = `
                 <div class="intro-grid" style="margin-bottom: 24px;">
@@ -315,34 +364,30 @@ export function renderCirkelsModule(containerElement, onComplete) {
             `;
         }
         else if (currentStepIndex === 1) {
-            // BINNENSTE CIRKEL
             headerTitle.textContent = "De Binnenste Cirkel";
             html = renderCircleStep(
-                1, "binnen", "#10b981", "🎯", "De Binnenste Cirkel", 
-                "Mensen met wie jij alles durft te bespreken, die je zullen steunen en je niet zullen afwijzen.", 
+                1, "binnen", "#10b981", "🎯", "De Binnenste Cirkel",
+                "Mensen met wie jij alles durft te bespreken, die je zullen steunen en je niet zullen afwijzen.",
                 "info-block-border-green", "Naam toevoegen...", "Middelste Cirkel &rarr;", "groen"
             );
         }
         else if (currentStepIndex === 2) {
-            // MIDDELSTE CIRKEL
             headerTitle.textContent = "De Middelste Cirkel";
             html = renderCircleStep(
-                2, "midden", "#3b82f6", "👥", "De Middelste Cirkel", 
-                "Mensen waarmee je oppervlakkig bespreekt wat je bezighoudt, maar ook dingen verzwijgt omdat je je daar (nog) niet comfortabel bij voelt.", 
+                2, "midden", "#3b82f6", "👥", "De Middelste Cirkel",
+                "Mensen waarmee je oppervlakkig bespreekt wat je bezighoudt, maar ook dingen verzwijgt omdat je je daar (nog) niet comfortabel bij voelt.",
                 "info-block-border-blue", "Naam toevoegen...", "Buitenste Cirkel &rarr;", "blauw"
             );
         }
         else if (currentStepIndex === 3) {
-            // BUITENSTE CIRKEL
             headerTitle.textContent = "De Buitenste Cirkel";
             html = renderCircleStep(
-                3, "buiten", "#64748b", "👋", "De Buitenste Cirkel", 
-                "Mensen met wie je geen persoonlijke informatie deelt, maar alleen praat over alledaagse onderwerpen (werk, het weer, verjaardagen).", 
+                3, "buiten", "#64748b", "👋", "De Buitenste Cirkel",
+                "Mensen met wie je geen persoonlijke informatie deelt, maar alleen praat over alledaagse onderwerpen (werk, het weer, verjaardagen).",
                 "info-block-border-gray", "Naam toevoegen...", "Netwerk Opslaan 🎉", "grijs"
             );
         }
         else if (currentStepIndex === 4) {
-            // SUCCES PAGINA
             html = `
                 <div class="stagger-1" style="max-width: 600px; margin: 40px auto; padding: 32px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
                     <div style="font-size: 64px; margin-bottom: 16px; display: inline-block;">⭕</div>
@@ -368,10 +413,8 @@ export function renderCirkelsModule(containerElement, onComplete) {
         else window.scrollTo(0, 0);
     }
 
-    // --- EVENT DELEGATION VOOR DE HELE MODULE ---
     if (container) {
         container.addEventListener('click', (e) => {
-            // --- Navigatie Knoppen ---
             if (e.target.closest('#btn-start')) {
                 currentStepIndex = 1;
                 renderStep();
@@ -415,7 +458,6 @@ export function renderCirkelsModule(containerElement, onComplete) {
                 return;
             }
 
-            // --- Formulier Beheer (Personen Toevoegen / Verwijderen) ---
             const addBtn = e.target.closest('.add-person-btn');
             if (addBtn) {
                 const stepKey = addBtn.getAttribute('data-step');
@@ -434,26 +476,24 @@ export function renderCirkelsModule(containerElement, onComplete) {
                 let stepKey = "binnen";
                 if (currentStepIndex === 2) stepKey = "midden";
                 if (currentStepIndex === 3) stepKey = "buiten";
-                
+
                 saveInputs(stepKey);
-                const idx = parseInt(removeBtn.getAttribute('data-index'));
+                const idx = parseInt(removeBtn.getAttribute('data-index'), 10);
                 savedData[stepKey].splice(idx, 1);
                 if (savedData[stepKey].length === 0) savedData[stepKey].push("");
                 renderStep(true);
                 return;
             }
 
-            // --- OPSLAAN (Stap 3 naar Succes) ---
             if (e.target.closest('#btn-opslaan')) {
                 saveInputs("buiten");
-                
-                // Schoon lege regels op
+
                 savedData.binnen = savedData.binnen.filter(p => p.trim() !== "");
                 savedData.midden = savedData.midden.filter(p => p.trim() !== "");
                 savedData.buiten = savedData.buiten.filter(p => p.trim() !== "");
 
                 localStorage.setItem(lsKey, JSON.stringify(savedData));
-                
+
                 currentStepIndex = 4;
                 isEditing = false;
                 triggerConfetti();
@@ -462,13 +502,12 @@ export function renderCirkelsModule(containerElement, onComplete) {
             }
         });
 
-        // Enter toets voor invoervelden
         container.addEventListener('keypress', (e) => {
             if (e.key === 'Enter' && e.target.classList.contains('cirkel-input')) {
                 e.preventDefault();
                 if (e.target.value.trim() !== '') {
                     const addBtn = container.querySelector('.add-person-btn');
-                    if(addBtn) addBtn.click();
+                    if (addBtn) addBtn.click();
                 } else {
                     e.target.blur();
                 }
@@ -476,6 +515,5 @@ export function renderCirkelsModule(containerElement, onComplete) {
         });
     }
 
-    // Start eerste render
     renderStep();
 }
