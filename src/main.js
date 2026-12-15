@@ -576,18 +576,57 @@ export function renderDashboard() {
     const actiefTraject = getActiefTraject();
     
     if (mijnTrajecten.length === 0 || !actiefTraject) {
+        const kaartenHTML = beschikbareTrajecten.map(traject => {
+            const isToegevoegd = mijnTrajecten.includes(traject.id);
+
+            return `
+                <button type="button" onclick="addTraject('${traject.id}')" style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 12px;
+                    min-height: 156px;
+                    padding: 24px 16px;
+                    background: #ffffff;
+                    border: 2px solid ${isToegevoegd ? '#86efac' : '#e2e8f0'};
+                    border-radius: 20px;
+                    cursor: pointer;
+                    text-align: center;
+                    position: relative;
+                    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+                    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+                    font-family: 'Nunito', 'Inter', sans-serif;
+                " onmouseover="this.style.transform='translateY(-3px)'; this.style.borderColor='#93c5fd'; this.style.boxShadow='0 10px 22px rgba(15, 23, 42, 0.08)';"
+                   onmouseout="this.style.transform='none'; this.style.borderColor='${isToegevoegd ? '#86efac' : '#e2e8f0'}'; this.style.boxShadow='0 4px 14px rgba(15, 23, 42, 0.04)';">
+                    ${isToegevoegd ? `<span style="position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: #22c55e; color: #ffffff; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center;">✓</span>` : ''}
+                    <div style="width: 68px; height: 68px; border-radius: 20px; background: #f8fafc; display: flex; align-items: center; justify-content: center; font-size: 36px;">
+                        ${traject.icon}
+                    </div>
+                    <div style="font-size: 18px; font-weight: 800; color: #1e293b; line-height: 1.2;">
+                        ${traject.naam}
+                    </div>
+                </button>
+            `;
+        }).join('');
+
         appContent.innerHTML = `
-            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 65vh; text-align: center; padding: 24px; font-family: 'Nunito', sans-serif;">
-                <div style="font-size: 64px; margin-bottom: 24px;">🧭</div>
-                <h2 style="font-size: 24px; font-weight: 800; color: #1e293b; margin-bottom: 12px;">Welkom bij Minderen - middelen/gokken onder controle</h2>
-                <p style="font-size: 16px; color: #475569; max-width: 400px; line-height: 1.6; margin-bottom: 0;">
-                    Goed dat je aan de slag wilt gaan om je middelengebruik/gokken aan te pakken!<br><br>
-                    <strong>Kies een traject in het menu rechtsboven om te starten.</strong>
-                </p>
+            <div style="max-width: 560px; width: 100%; margin: 0 auto; padding: 20px 16px 40px 16px; font-family: 'Nunito', 'Inter', sans-serif;">
+                <div style="text-align: center; margin-bottom: 24px;">
+                    <div style="font-size: 48px; margin-bottom: 10px;">🧭</div>
+                    <h2 style="font-size: 24px; font-weight: 800; color: #1e293b; margin: 0 0 8px 0;">Waar wil je mee aan de slag?</h2>
+                    <p style="font-size: 15px; color: #475569; margin: 0; line-height: 1.5;">
+                        Kies een route om direct te starten met je persoonlijke stappenplan.
+                    </p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
+                    ${kaartenHTML}
+                </div>
             </div>
         `;
         updateBottomNav('btn-home');
-        return; 
+        return;
     }
 
     appContent.innerHTML = getDashboardTemplate(actiefTraject);

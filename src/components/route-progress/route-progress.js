@@ -6,6 +6,18 @@ function toDateKey(dateObj) {
     return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
 }
 
+function parseStartOfDay(dateInput) {
+    if (!dateInput) return null;
+    if (typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput.trim())) {
+        const [y, m, d] = dateInput.trim().split('-').map(Number);
+        return new Date(y, m - 1, d, 0, 0, 0, 0);
+    }
+    const parsed = new Date(dateInput);
+    if (Number.isNaN(parsed.getTime())) return null;
+    parsed.setHours(0, 0, 0, 0);
+    return parsed;
+}
+
 function getCannabisTargetUnit(goalData) {
     if (goalData && goalData.type === 'minderen' && Array.isArray(goalData.minderingItems) && goalData.minderingItems.length > 0) {
         const units = goalData.minderingItems.map(i => String(i.verpakking || '').toLowerCase());
@@ -92,7 +104,7 @@ function getRegAmount(reg, traject, goalData = null) {
 }
 
 function getMaxAllowedPerDag(goalData, traject) {
-    if (!goalData) return Infinity;
+    if (!goalData || !goalData.type) return null;
     if (goalData.type === 'stoppen') return 0;
 
     if (goalData.type === 'minderen' && Array.isArray(goalData.minderingItems) && goalData.minderingItems.length > 0) {
@@ -118,7 +130,7 @@ function getMaxAllowedPerDag(goalData, traject) {
         return isOf ? Math.max(...values) : values.reduce((a, b) => a + b, 0);
     }
 
-    return Infinity;
+    return null;
 }
 
 function getMedalTier(days) {
@@ -214,17 +226,17 @@ export function getRouteProgressHTML(traject) {
     }
 
     const maxAllowed = getMaxAllowedPerDag(goalData, traject);
-    const hasGoal = maxAllowed !== Infinity;
+    const hasGoal = maxAllowed !== null && maxAllowed !== undefined;
+    const goalStartDate = hasGoal
+        ? (parseStartOfDay(goalData.startDate) || parseStartOfDay(goalData.createdAt))
+        : null;
 
     const dailyTotals = {};
     const recordedDays = new Set();
-    let minTs = Infinity;
 
     trajectRegs.forEach(reg => {
         const d = new Date(reg.tijdstip);
         d.setHours(0, 0, 0, 0);
-        const ts = d.getTime();
-        if (ts < minTs) minTs = ts;
         const key = toDateKey(d);
         recordedDays.add(key);
         dailyTotals[key] = (dailyTotals[key] || 0) + getRegAmount(reg, traject, goalData);
@@ -246,7 +258,8 @@ export function getRouteProgressHTML(traject) {
         const ts = dayDate.getTime();
         const key = toDateKey(dayDate);
         const amount = dailyTotals[key] || 0;
-        const exceeded = hasGoal && amount > maxAllowed + 0.01;
+        const isBeforeGoal = hasGoal && goalStartDate && ts < goalStartDate.getTime();
+        const exceeded = hasGoal && !isBeforeGoal && amount > maxAllowed + 0.01;
         const isToday = ts === todayTs;
         const isFuture = ts > todayTs;
 
@@ -259,7 +272,7 @@ export function getRouteProgressHTML(traject) {
                 dotStyle = 'background: #ffffff; border: 2.5px solid #2563eb; color: #1e293b; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);';
             }
         } else if (!isFuture) {
-            if (!hasGoal && !recordedDays.has(key)) {
+            if (!hasGoal || isBeforeGoal) {
                 dotStyle = 'background: #f1f5f9; border: 2px solid #e2e8f0; color: #94a3b8;';
             } else if (exceeded) {
                 dotStyle = 'background: #ef4444; border: 2px solid #dc2626; color: #ffffff;';
@@ -268,10 +281,13 @@ export function getRouteProgressHTML(traject) {
             }
         }
 
+        const showCheck = !isFuture && !isToday && hasGoal && !isBeforeGoal && !exceeded;
+        const showExcl = !isFuture && exceeded;
+
         return `
             <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0;">
                 <div style="width: 26px; height: 26px; border-radius: 50%; ${dotStyle} display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; transition: transform 0.2s;">
-                    ${!isFuture && !isToday && !exceeded && (hasGoal || recordedDays.has(key)) ? '✓' : (!isFuture && exceeded ? '!' : '')}
+                    ${showCheck ? '✓' : (showExcl ? '!' : '')}
                 </div>
                 <span style="font-size: 11px; font-weight: ${isToday ? '800' : '600'}; color: ${isToday ? '#1e293b' : '#64748b'};">${naam}</span>
             </div>
@@ -279,9 +295,10 @@ export function getRouteProgressHTML(traject) {
     }).join('');
 
     let streak = 0;
-    if (trajectRegs.length > 0 && minTs !== Infinity) {
+    if (hasGoal && goalStartDate && goalStartDate.getTime() <= todayTs) {
+        const startTs = goalStartDate.getTime();
         const todayAmount = dailyTotals[todayKey] || 0;
-        const todayExceeded = hasGoal && todayAmount > maxAllowed + 0.01;
+        const todayExceeded = todayAmount > maxAllowed + 0.01;
 
         if (!todayExceeded) {
             if (recordedDays.has(todayKey)) {
@@ -290,10 +307,10 @@ export function getRouteProgressHTML(traject) {
             const cursor = new Date(today);
             cursor.setDate(cursor.getDate() - 1);
 
-            while (cursor.getTime() >= minTs) {
+            while (cursor.getTime() >= startTs) {
                 const cKey = toDateKey(cursor);
                 const cAmount = dailyTotals[cKey] || 0;
-                const cExceeded = hasGoal && cAmount > maxAllowed + 0.01;
+                const cExceeded = cAmount > maxAllowed + 0.01;
                 if (!cExceeded) {
                     streak++;
                 } else {
